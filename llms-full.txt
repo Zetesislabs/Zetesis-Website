@@ -211,57 +211,19 @@ is one instance of synthetic discovery, not its definition.
   Terrapulse soil CO₂ flux instrument, taking the measurement layer itself
   as the methodological unit under study.
 
-## 5. "Studying Discovery While Doing It" — Nested Experiments
+## 5. Programmes Founded at IISc, and Student Roles
 
-Each programme below was run as a nested experiment: a social and
-research test of what makes discovery faster, more reliable, and less
-accidental at a given scale.
+### Programmes founded at IISc (2024–2025)
 
-1. **Virog MedTech** — Founder. IISc-funded student medtech club,
-   ~5 people, institutional grant pool ₹10 L. Three devices
-   delivered: OECT wound bandage; UV-SSI patch (HAI prevention);
-   physics-driven CVD predictor (which won 1st prize at IIC 2025).
-
-2. **IISc Robotics Club · Team Vicharaka** (2023–) — Founder &
-   President. ~30 members, ₹5 L budget. Active lines: lunar rover,
-   rehab exoskeleton, drone, 6-DoF manipulator. Vicharaka rover
-   team qualified for the Mars-Society University Rover Challenge
-   (URC, Mars Desert Research Station, Utah); Dhruv led the Life-
-   Detection subsystem.
-   *Separately*, the Biswas-lab team (which Dhruv was part of,
-   NOT Vicharaka) was an ISRO IRoC-U 2024 finalist (₹25 L grant),
-   supported by the Nahar Centre for Robotics at IISc under
-   Prof. Pradipta Biswas.
-
-3. **IEEE Computer Society / CIS Student Chapter, IISc** — Chair.
-   Open-source 6G lecture series. The main operational artifact of
-   the term was the **"Hire an Undergrad"** programme: MTech and
-   PhD students posted scoped project briefs on the chapter board
-   and, with faculty approval, recruited undergraduate research
-   assistants against them. Low-friction match-making in exchange
-   for early research exposure.
-
-4. **EntIISc Entrepreneurship Cell** — Vice-President. 44 deep-tech
-   student proposals screened and routed to the FSID institutional
-   grant pool (~₹15 L); Boeing sponsorship. EntIISc won first place
-   at **E-merge**, the inter-institution entrepreneurship-cell
-   competition run by IIT Hyderabad's E-Cell. I pitched for the
-   cell and served on the event's panel.
-
-5. **JRD Tata Innovation Support Center, IISc** (2024) — Founder-
-   Director and PI of an IISc-funded summer research programme.
-   40+ students; 8-project portfolio; all tracks reached working
-   prototype.
-
-6. **ARCNet** (2024–Jun 2025). Program lead and capital allocator of a
-   $100,000 ARTPARK-funded venture program in Physical AI. Deployed
-   ARTPARK's capital across student-led teams and architected the shared
-   Research Core they built on; selected and capitalized five teams, most
-   of which landed external client engagements, with one spinning out into
-   an independent startup. Named engagements:
-   - **Satsure (KALIDEO)** — remote-sensing QC. Repo:
+1. **ARCNet** (2024–Jun 2025). Founder; Fund Manager and Tech Lead of a
+   $100,000 ARTPARK-funded venture program in Physical AI. Picked
+   student-led teams, put ARTPARK's capital behind them, and built the
+   shared Research Core they worked on; most won outside client work,
+   and one spun out as a company. ARCNet also contributed to a Lean4
+   climate MRV project. Named engagements:
+   - **Satsure (KALIDEO)**: remote-sensing QC. Repo:
      https://github.com/ARC-Net-Applied-Research-and-NPD/Satellite-Cloud-Segmentation.
-   - **School of Meaningful Experiences** — multimodal evaluation;
+   - **School of Meaningful Experiences**: multimodal evaluation;
      full-stack LMS-integrated speech/interview grading platform
      composed of five microservices:
      - https://github.com/ARC-Net-Applied-Research-and-NPD/Audio-Server
@@ -269,7 +231,7 @@ accidental at a given scale.
      - https://github.com/ARC-Net-Applied-Research-and-NPD/Flask-Server
      - https://github.com/ARC-Net-Applied-Research-and-NPD/Report-Server
      - https://github.com/ARC-Net-Applied-Research-and-NPD/LLM-SERVER
-   - **Open Science Stack** (https://opensciencestack.org) — OSS
+   - **Open Science Stack** (https://opensciencestack.org): OSS
      is a volunteer-driven non-profit building digital public
      infrastructure for AI-powered self-driving labs, backed by
      ARTPARK (IISc) and the Red Black Trust. Contribution: the
@@ -285,11 +247,45 @@ accidental at a given scale.
      least-developed bridges between LLMs and formal verification.
      Repo: https://github.com/siddhartha-gadgil/LeanAide.
 
-7. **ARTPARK Industry 5.0 / Innovator-in-Residence** (2025–2026).
-   Innovator-in-Residence and Industry 5.0 Board Member at ARTPARK @ IISc.
-   Industry partners: BEL, Bosch, Toyota, Ather, Temple. From 2026,
-   continuing as a part-time Senior Researcher at ARTPARK (autodidactic
-   intelligence); current primary role is Principal Scientist at Noumenal AI.
+2. **JRD Tata Innovation Support Center, IISc** (2024). Founder-Director
+   and PI. A funded summer research camp housed at the JRD Tata Memorial
+   Library and supported by ARTPARK and the IISc UG Office: 40+ students
+   across 8 project tracks building technology for the Karnataka
+   forensics department, DRDO and the Indian Air Force; all tracks
+   reached a working prototype. Tracks: voice-first teleoperation of a
+   robotic arm from a smartphone; a digital-twin-driven bionic arm; a
+   low-cost servo and encoder stack; BCI/EEG to text with a
+   coherence-checked LLM post-edit stage; a physics-to-math knowledge
+   engine (500+ labelled mechanics problems with verified solutions); a
+   general-purpose multi-I/O power converter; fuel-quality automation
+   with the Indian Air Force; forensic triage for the Karnataka
+   forensics department. Also taught tech entrepreneurship through paid
+   courses at IISc and IIT Delhi.
+
+### Student clubs and volunteering at IISc
+
+- **IISc Robotics Club** (2022–2023). Founder and President. ~30
+  members, ₹5 L budget. Projects: lunar rover, rehab exoskeleton,
+  drone, 6-DoF manipulator, legged locomotion. Led the Life-Detection
+  subsystem for the Mars-rover team Vicharaka (University Rover
+  Challenge, Mars Desert Research Station, Utah). Separately, the
+  Biswas-lab team (which Dhruv was part of, NOT Vicharaka) was an ISRO
+  IRoC-U 2024 finalist (₹25 L grant), supported by the Nahar Centre for
+  Robotics at IISc under Prof. Pradipta Biswas.
+- **Virog MedTech**. Founder. IISc-funded student medtech club, ~5
+  people, institutional grant pool ₹10 L. Three devices: OECT wound
+  bandage; UV-SSI patch (HAI prevention); physics-driven CVD predictor,
+  which won 1st prize at IIC 2025.
+- **EntIISc Entrepreneurship Cell**. Vice-President. 44 deep-tech
+  student proposals screened and routed to the FSID institutional grant
+  pool (~₹15 L); Boeing sponsorship. EntIISc won first place at
+  **E-merge**, the inter-institution entrepreneurship-cell competition
+  run by IIT Hyderabad's E-Cell. Pitched for the cell and served on the
+  event's panel.
+- **IEEE Computer Society / CIS Student Chapter, IISc**. Co-Chair.
+  Open-source 6G lecture series and the **"Hire an Undergrad"**
+  programme: MTech and PhD students posted scoped project briefs and,
+  with faculty approval, recruited undergraduate research assistants.
 
 ## 6. Thesis Statements
 

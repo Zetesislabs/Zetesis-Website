@@ -705,6 +705,23 @@
             margin-top: 1rem;
         }
 
+        /* Compact cards: student roles and coursework. */
+        .deepdive.compact {
+            padding: 1rem 1.5rem;
+        }
+
+        .deepdive.compact h4 {
+            font-size: 16px;
+        }
+
+        .deepdive.compact .subtitle {
+            margin-bottom: 0.5rem;
+        }
+
+        .deepdive.compact p {
+            line-height: 1.6;
+        }
+
         /* Card photo strip: small thumbnails at the bottom of a card, after the text. */
         .card-photos {
             display: flex;
@@ -758,6 +775,23 @@
         @media (max-width: 600px) {
             .card-photos figure,
             .card-photos figure.wide {
+                width: calc(50% - 0.35rem);
+            }
+        }
+
+        /* Small thumbnails (volunteering, coursework). */
+        .card-photos.compact figure {
+            width: 186px;
+        }
+
+        .card-photos.compact img,
+        .card-photos.compact figure.wide img {
+            height: 150px;
+            max-height: 150px;
+        }
+
+        @media (max-width: 600px) {
+            .card-photos.compact figure {
                 width: calc(50% - 0.35rem);
             }
         }
@@ -1318,6 +1352,7 @@
                     <div class="toc-group-label">Profile</div>
                     <ol>
                         <li><a href="#hero">Hero</a></li>
+                        <li><a href="#appointments">Appointments</a></li>
                         <li><a href="#education-awards">Education &amp; Awards</a></li>
                         <li><a href="#scholarly-articles">Peer-Reviewed Work</a></li>
                     </ol>
@@ -1333,12 +1368,17 @@
                     <ol>
                         <li><a href="#programme">The Programme</a></li>
                         <li><a href="#work">Selected Work</a></li>
-                        <li style="padding-left: 0.9rem;"><a href="#work-pilots" style="font-size: 12px;">&middot; Applied Pilots</a></li>
                         <li style="padding-left: 0.9rem;"><a href="#work-formal" style="font-size: 12px;">&middot; Formal Kernels</a></li>
+                        <li style="padding-left: 0.9rem;"><a href="#work-pilots" style="font-size: 12px;">&middot; Applied Pilots</a></li>
                         <li style="padding-left: 0.9rem;"><a href="#work-neuroscience" style="font-size: 12px;">&middot; Neuroscience</a></li>
-                        <li><a href="#studying-discovery">Studying Discovery While Doing It</a></li>
-                        <li><a href="#course-projects">Course Projects</a></li>
                         <li><a href="#more-projects">More Projects</a></li>
+                    </ol>
+                </div>
+                <div class="toc-group">
+                    <div class="toc-group-label">At IISc</div>
+                    <ol>
+                        <li><a href="#iisc-programmes">ARCNet &amp; JRD</a></li>
+                        <li><a href="#volunteering">Clubs &amp; Volunteering</a></li>
                     </ol>
                 </div>
                 <div class="toc-group">
@@ -1412,10 +1452,72 @@
 
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
 
+                <!-- APPOINTMENTS (current and recent roles) -->
+                <section id="appointments">
+                    <h2>Appointments</h2>
+
+                    <dl class="cred-grid">
+                        <dt>Noumenal AI</dt>
+                        <dd>
+                            <strong>Principal Scientist</strong>, full-time, 2026&ndash;present, Bengaluru.
+                            Building Pearl's causality up from the foundations in Lean4, toward a
+                            consolidated causal learning theory we mean to open-source. And a new way to
+                            publish machine-learning and statistics research: mechanized review held to the
+                            strictest standard, with an AI scientist that keeps the field's knowledge
+                            current.
+                        </dd>
+
+                        <dt>Zetesis Labs</dt>
+                        <dd>
+                            <strong>Principal Investigator</strong>, 2025&ndash;present. My lab: one research
+                            programme asking whether discovery can be engineered rather than left to chance
+                            (<a href="#programme">The Programme</a>).
+                        </dd>
+
+                        <dt>ARTPARK @ IISc</dt>
+                        <dd>
+                            <strong>Senior Researcher</strong>, part-time, 2026&ndash;present, hybrid.
+                            Autodidactic intelligence: AI that intervenes on its own data to learn the
+                            mechanisms behind what it sees, and works on itself to find better
+                            representations of them.
+                        </dd>
+
+                        <dt>Columbia University</dt>
+                        <dd>
+                            <strong>Guest Lecturer</strong>, <a href="https://lnkd.in/p/dKpgpeQk"
+                                target="_blank" rel="noopener noreferrer">School of Professional Studies,
+                                <em>Mastering Consulting</em></a>, with Gopika Kannan, in a course hosted by
+                            Sam Liu and Ashish Midha. Recurring since Summer 2026: five lectures every
+                            semester.
+                            <p style="margin: 0.5rem 0 0;">The lectures explore how to
+                                <em>engineer</em> questions. To keep this practical, we built a
+                                barebones (and slightly buggy) web platform that guides users step by
+                                step through designing non-trivial questions. The class objective was to
+                                help Bethany House, a non-profit that provides housing and food to
+                                homeless people, decide how to use its $3M fund, where any decision needs
+                                the unanimous approval of its board, so as to help more people while
+                                minimizing wasted cost. Over the 143 runs recorded on the platform, some
+                                students came up with very non-trivial ideas and results. Sam, Gopika and
+                                I are now developing these ideas more formally into an economics study; be
+                                on the lookout for it.</p>
+                        </dd>
+
+                        <dt>ARTPARK Industry 5.0</dt>
+                        <dd>
+                            <strong>Innovator-in-Residence and Board Member</strong>, 2025&ndash;2026.
+                            Manufacturing R&amp;D automation pilots with BEL, Bosch, and Toyota. The brief:
+                            take the lab's formal-epistemology work and make it survive contact with a real
+                            factory floor.
+                        </dd>
+                    </dl>
+                </section>
+
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+
                 <!-- EDUCATION & AWARDS (moved to top, was 'Credentials & Recognition') -->
                 <section id="education-awards">
                     <h2>Education &amp; Awards</h2>
-                    <p class="text-muted mb-6">Education, awards, invited talks, teaching, and references.
+                    <p class="text-muted mb-6">Education, awards, talks, teaching, and references.
                         Full <a href="public/dhruv_gupta_resume_v7.pdf">CV (PDF)</a>.</p>
 
                     <dl class="cred-grid">
@@ -1445,45 +1547,11 @@
                             CBSE X &amp; XII 98.7% / 97.6% (100% in Math, Science, Computer Science).
                         </dd>
 
-                        <dt>Invited talks</dt>
+                        <dt>Talks</dt>
                         <dd>
-                            <strong>Guest lecturer, <a href="https://lnkd.in/p/dKpgpeQk"
-                                target="_blank" rel="noopener noreferrer">Columbia University SPS,
-                                <em>Mastering Consulting</em></a></strong>, with Gopika Kannan, in a
-                            course hosted by Sam Liu and Ashish Midha. Ongoing since Summer 2026: I give
-                            five lectures every semester.
-                            <p style="margin: 0.5rem 0 0;">The lectures explore how to
-                                <em>engineer</em> questions. To keep this practical, we built a
-                                barebones (and slightly buggy) web platform that guides users step by
-                                step through designing non-trivial questions. The class objective was to
-                                help Bethany House, a non-profit that provides housing and food to
-                                homeless people, decide how to use its $3M fund, where any decision needs
-                                the unanimous approval of its board, so as to help more people while
-                                minimizing wasted cost. Over the 143 runs recorded on the platform, some
-                                students came up with very non-trivial ideas and results. Sam, Gopika and
-                                I are now developing these ideas more formally into an economics study; be
-                                on the lookout for it.</p>
-                            <p style="margin: 1.1rem 0 0;"><strong>NeurIPS 2026 &middot; AutoMLR
-                                workshop (Workshop for Autonomous ML Research) &middot; oral</strong>,
-                                Sydney: <em>The Fundamental Theorem of Statistical Learning in Three
-                                Weeks</em>. In three weeks, Claude Opus&nbsp;4.6 wrote the Lean&nbsp;4
-                                proofs of the main characterization theorems of statistical learning,
-                                against definitions and theorem statements I wrote first. For a class of
-                                binary classifiers, PAC learnability, finite VC dimension, a finite
-                                compression scheme with side information, uniformly vanishing Rademacher
-                                complexity and polynomial growth of the number of labelings are proved
-                                equivalent. <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel"
-                                target="_blank" rel="noopener noreferrer">Lean library</a>.</p>
-                            <figure class="paper-figure paper-figure-wide" style="max-width: 560px; margin: 1rem 0 0.75rem;">
-                                <a href="public/images/flt-three-weeks/fig1-division-of-work.png" target="_blank" rel="noopener noreferrer">
-                                    <img src="public/images/flt-three-weeks/fig1-division-of-work.png"
-                                    alt="Flow diagram from the paper. My definitions, statements and proof route go to the agent, which lists missing lemmas, names and steps, then applies tactics and local repairs. Lean elaborates and kernel-checks, sending error messages back to the agent. Accepted proofs go to my review of the statement, generality and non-vacuity, which either sends the work back to the start or keeps the result and the trace and chooses the next proof."
-                                    loading="lazy" onerror="this.closest('figure').style.display='none'"></a>
-                                <figcaption><strong>Figure 1 (from the paper).</strong> How I divided the
-                                    work. The agent revised failed proofs against Lean&rsquo;s error
-                                    messages. I reviewed each accepted statement and sent the work back
-                                    when its meaning or route needed a change.</figcaption>
-                            </figure>
+                            <strong>NeurIPS 2026 &middot; AutoMLR workshop &middot; oral</strong>, Sydney:
+                            <a href="#automlr-2026"><em>The Fundamental Theorem of Statistical Learning in
+                                Three Weeks</em></a> &middot;
                             <strong><a href="https://www.prosthetics-robotics-show.com/speaker/dhruv-gupta"
                                 target="_blank" rel="noopener noreferrer">Sponsored panelist, <em>Prosthetics &amp; Robotics 2026</em></a></strong>,
                             Boston, representing IISc &middot; invited lectures at IIT Delhi and AIIMS Delhi.
@@ -1526,12 +1594,6 @@
                                 to stellar dynamos (open challenge: tackle it, and if you get it right we'll
                                 be very good friends).
                             </p>
-                        </dd>
-
-                        <dt>Industrial leadership</dt>
-                        <dd>
-                            Innovator-in-Residence and Board Member, ARTPARK Industry 5.0 programme
-                            (2025&ndash;2026).
                         </dd>
 
                         <dt>References</dt>
@@ -1586,6 +1648,33 @@
                         Workshop papers (NeurIPS 2026, COLM 2026), preprints, upstream library
                         contributions, and theses.
                     </p>
+
+                    <article class="deepdive" id="automlr-2026">
+                        <h4>The Fundamental Theorem of Statistical Learning in Three Weeks</h4>
+                        <p class="subtitle">
+                            Dhruv Gupta &middot;
+                            <strong>NeurIPS 2026 &middot; AutoMLR workshop</strong> (Workshop for
+                            Autonomous ML Research), <strong>oral</strong>, Sydney.
+                        </p>
+                        <p>In three weeks, Claude Opus&nbsp;4.6 wrote the Lean&nbsp;4 proofs of the main
+                            characterization theorems of statistical learning, against definitions and
+                            theorem statements I wrote first. For a class of binary classifiers, PAC
+                            learnability, finite VC dimension, a finite compression scheme with side
+                            information, uniformly vanishing Rademacher complexity and polynomial growth of
+                            the number of labelings are proved equivalent.
+                            <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel"
+                                target="_blank" rel="noopener noreferrer">Lean library</a>.</p>
+                        <figure class="paper-figure paper-figure-wide" style="max-width: 560px; margin: 1rem 0 0.75rem;">
+                            <a href="public/images/flt-three-weeks/fig1-division-of-work.png" target="_blank" rel="noopener noreferrer">
+                                <img src="public/images/flt-three-weeks/fig1-division-of-work.png"
+                                alt="Flow diagram from the paper. My definitions, statements and proof route go to the agent, which lists missing lemmas, names and steps, then applies tactics and local repairs. Lean elaborates and kernel-checks, sending error messages back to the agent. Accepted proofs go to my review of the statement, generality and non-vacuity, which either sends the work back to the start or keeps the result and the trace and chooses the next proof."
+                                loading="lazy" onerror="this.closest('figure').style.display='none'"></a>
+                            <figcaption><strong>Figure 1.</strong> How I divided the
+                                work. The agent revised failed proofs against Lean&rsquo;s error
+                                messages. I reviewed each accepted statement and sent the work back
+                                when its meaning or route needed a change.</figcaption>
+                        </figure>
+                    </article>
 
                     <article class="deepdive">
                         <h4>Human&ndash;AI Collaboration in Mathematics: A Practical Account</h4>
@@ -2101,8 +2190,7 @@ first `m` observations. -/</span>
                         <a href="https://github.com/Zetetic-Dhruv" target="_blank"
                             rel="noopener noreferrer">@Zetetic-Dhruv</a>.
                         ARCNet client deployments (Satsure, School of Meaningful Experiences, Open Science
-                        Stack) are listed with their clients in
-                        <a href="#studying-discovery">Studying Discovery While Doing It</a>.
+                        Stack) are listed with their clients under <a href="#arcnet">ARCNet</a>.
                     </p>
 
                     <div id="gh-stats" class="border p-4 mb-8 bg-gray-50" aria-live="polite">
@@ -2158,16 +2246,99 @@ first `m` observations. -/</span>
 
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
 
-                <!-- SELECTED WORK -->
+                <!-- SELECTED WORK (formal kernels, then applied pilots, then neuroscience) -->
                 <section id="work">
                     <h2>Selected Work</h2>
-                    <p class="text-muted mb-6">Active pilots and released artifacts, organised by layer.
+                    <p class="text-muted mb-6">Released artifacts and active pilots, organised by layer.
                         Projects tagged <span class="sd-tag">Synthetic Discovery</span> are long-horizon
                         research projects generated and maintained using AI.</p>
 
+                    <!-- Formal Kernels -->
+                    <h3 id="work-formal" class="mb-4"
+                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem;">
+                        Formal Kernels &middot; Lean4</h3>
+
+                    <article class="deepdive">
+                        <h4>Formal Learning Theory Kernel
+                            <span class="sd-tag">Synthetic Discovery</span></h4>
+                        <p class="subtitle">21,728 lines of Lean4, machine-checked with no gaps.
+                            Companion to <strong><a href="https://arxiv.org/abs/2604.25028"
+                            target="_blank" rel="noopener noreferrer"><em>Null Measurability at the
+                            Symmetrization Interface in VC Learning</em></a></strong>
+                            (arXiv:2604.25028, April 2026).</p>
+                        <p>A self-contained Lean4 kernel of formal learning theory, being upstreamed to
+                            Lean4 <code>cslib</code> and <code>mathlib</code>. Four results it carries
+                            that the field had been citing rather than proving:</p>
+                        <ul style="padding-left: 1.5rem; line-height: 1.7; font-size: 15px;">
+                            <li><strong>Borel&ndash;analytic separation theorem</strong>: weakens the
+                                Borel-measurability hypothesis of Krapp&ndash;Wirth 2024 to
+                                analytic / null-measurable, with a strict separation witness (a concept class
+                                whose bad event is null-measurable but not Borel). Closure under patching,
+                                interpolation, and amalgamation. All main results formalised in Lean4.</li>
+                            <li><strong>Constructive MWU-based compression proof.</strong></li>
+                            <li><strong>PAC-Bayes bound</strong>: first Lean4 formalization of record.</li>
+                            <li><strong>Choquet capacitability</strong>: previously absent from Mathlib4.
+                            </li>
+                        </ul>
+                        <p style="margin-top: 0.9rem;">Formalization is the claim, checked by the Lean4 compiler.</p>
+
+                        <p style="margin-top: 1.25rem;"><strong>The fundamental theorem</strong>, stated and
+                            proved in the kernel as a single term
+                            (<code>FLT_Proofs/Theorem/PAC.lean</code>):</p>
+                        <div class="lean-code"><pre><code><span class="cmt">/-- Fundamental theorem of statistical learning (5-way equivalence, BP₅). -/</span>
+<span class="kw">theorem</span> <span class="fn">fundamental_theorem</span> (<span class="id">X</span> : <span class="kw">Type</span> <span class="id">u</span>) [<span class="ty">MeasurableSpace</span> <span class="id">X</span>]
+    [<span class="ty">MeasurableSingletonClass</span> <span class="id">X</span>]
+    (<span class="id">C</span> : <span class="ty">ConceptClass</span> <span class="id">X</span> <span class="ty">Bool</span>) [<span class="ty">MeasurableConceptClass</span> <span class="id">X</span> <span class="id">C</span>] :
+    (<span class="ty">PACLearnable</span> <span class="id">X</span> <span class="id">C</span> <span class="op">↔</span> <span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">∧</span>
+    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
+      <span class="op">∃</span> (<span class="id">k</span> : <span class="ty">ℕ</span>) (<span class="id">cs</span> : <span class="ty">CompressionSchemeWithInfo0</span> <span class="id">X</span> <span class="ty">Bool</span> <span class="id">C</span>), <span class="id">cs</span>.<span class="fn">size</span> = <span class="id">k</span>) <span class="op">∧</span>
+    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
+      <span class="op">∀</span> <span class="id">ε</span> <span class="op">&gt;</span> <span class="num">0</span>, <span class="op">∃</span> <span class="id">m₀</span>, <span class="op">∀</span> (<span class="id">D</span> : <span class="ty">MeasureTheory.Measure</span> <span class="id">X</span>),
+        <span class="ty">MeasureTheory.IsProbabilityMeasure</span> <span class="id">D</span> <span class="op">→</span>
+        <span class="op">∀</span> <span class="id">m</span> <span class="op">≥</span> <span class="id">m₀</span>, <span class="ty">RademacherComplexity</span> <span class="id">X</span> <span class="id">C</span> <span class="id">D</span> <span class="id">m</span> <span class="op">&lt;</span> <span class="id">ε</span>) <span class="op">∧</span>
+    (<span class="ty">PACLearnable</span> <span class="id">X</span> <span class="id">C</span> <span class="op">→</span>
+      <span class="op">∃</span> (<span class="id">L</span> : <span class="ty">BatchLearner</span> <span class="id">X</span> <span class="ty">Bool</span>) (<span class="id">mf</span> : <span class="ty">ℝ</span> <span class="op">→</span> <span class="ty">ℝ</span> <span class="op">→</span> <span class="ty">ℕ</span>),
+        <span class="cmt">-- PAC guarantee, sample-complexity upper bound, and matching lower bound</span>
+        ...) <span class="op">∧</span>
+    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
+      <span class="op">∃</span> (<span class="id">d</span> : <span class="ty">ℕ</span>), <span class="op">∀</span> (<span class="id">m</span> : <span class="ty">ℕ</span>), <span class="id">d</span> <span class="op">≤</span> <span class="id">m</span> <span class="op">→</span>
+        <span class="ty">GrowthFunction</span> <span class="id">X</span> <span class="id">C</span> <span class="id">m</span> <span class="op">≤</span>
+          <span class="op">∑</span> <span class="id">i</span> <span class="op">∈</span> <span class="ty">Finset</span>.<span class="fn">range</span> (<span class="id">d</span> + <span class="num">1</span>), <span class="ty">Nat</span>.<span class="fn">choose</span> <span class="id">m</span> <span class="id">i</span>) :=
+  <span class="cmt">-- BP₅: 5-way conjunction assembles from component theorems</span>
+  <span class="op">⟨</span><span class="fn">vc_characterization</span> <span class="id">X</span> <span class="id">C</span>,
+   <span class="fn">fundamental_vc_compression</span> <span class="id">X</span> <span class="id">C</span>,
+   (<span class="fn">vc_characterization</span> <span class="id">X</span> <span class="id">C</span>).<span class="fn">symm</span>.<span class="fn">trans</span> (<span class="fn">fundamental_rademacher</span> <span class="id">X</span> <span class="id">C</span>),
+   <span class="fn">pac_sample_complexity_sandwich</span> <span class="id">X</span> <span class="id">C</span>,
+   <span class="op">⟨</span><span class="fn">vcdim_finite_imp_growth_bounded</span> <span class="id">X</span> <span class="id">C</span>,
+    <span class="fn">growth_bounded_imp_vcdim_finite</span> <span class="id">X</span> <span class="id">C</span><span class="op">⟩⟩</span></code></pre></div>
+                        <p class="lean-code-caption">PAC-learnability ↔ finite VC dim ↔ bounded compression
+                            scheme ↔ vanishing Rademacher complexity ↔ polynomial growth function.
+                            Sauer–Shelah, symmetrisation, and concentration inequalities are the three
+                            loadbearing lemmas.</p>
+                    </article>
+
+                    <article class="deepdive">
+                        <h4>Transformer Learning Theory</h4>
+                        <p class="subtitle">Measurability-theoretic foundations for attention architectures.</p>
+                        <p>Lean4 results: attention-routing measurability; softmax&ndash;argmax equivalence under
+                            appropriate limits; a universality statement (every measurable router
+                            <em>is</em> attention); and a NullMeasurable necessity result.</p>
+                    </article>
+
+                    <article class="deepdive">
+                        <h4>LLM harness &middot; First Proof Challenge
+                            <span class="sd-tag">Synthetic Discovery</span></h4>
+                        <p class="subtitle">Operational pipeline; Harvard benchmark, commodity compute.</p>
+                        <p>An LLM-driven proof search harness that reached <strong>4 of 10</strong> on Harvard's
+                            First Proof Challenge benchmark using <strong>$32 of commodity API compute</strong>
+                            on a single MacBook. The number is not the point. The shape of the failures is.
+                            Where the harness succeeds is where formalization gates exist; where it fails is
+                            where they are absent.</p>
+                    </article>
+
                     <!-- Applied Pilots -->
                     <h3 id="work-pilots" class="mb-4"
-                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem;">
+                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem; margin-top: 3rem;">
                         Applied Pilots &middot; Industrial &amp; Biomedical</h3>
 
                     <article class="deepdive">
@@ -2231,6 +2402,9 @@ first `m` observations. -/</span>
                         <p><strong>Three workstreams.</strong> (1) A stable SPG reference system with primary
                             flow/perfusion metrics; (2) a reproducible multi-layer phantom with controlled
                             confounders; (3) a calibration mapping with QC gates.</p>
+                        <p>A cerebral-blood-flow physics model feeds the wearable, and a transfer-learning
+                            bridge from SPG to PPG keeps the physics tethered to the sensor that survives
+                            reality.</p>
                         <p><strong>Thesis.</strong> Calibration is where sensing programmes quietly fail.
                             Making confounders and interventions first-class (rather than nuisance) makes
                             calibration transferable rather than artisanal.</p>
@@ -2342,105 +2516,6 @@ first `m` observations. -/</span>
                         </div>
                     </article>
 
-                    <!-- Formal Kernels -->
-                    <h3 id="work-formal" class="mb-4"
-                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem; margin-top: 3rem;">
-                        Formal Kernels &middot; Lean4</h3>
-
-                    <article class="deepdive">
-                        <h4>Formal Learning Theory Kernel
-                            <span class="sd-tag">Synthetic Discovery</span></h4>
-                        <p class="subtitle">21,728 lines of Lean4, machine-checked with no gaps.
-                            Companion to <strong><a href="https://arxiv.org/abs/2604.25028"
-                            target="_blank" rel="noopener noreferrer"><em>Null Measurability at the
-                            Symmetrization Interface in VC Learning</em></a></strong>
-                            (arXiv:2604.25028, April 2026).</p>
-                        <p>A self-contained Lean4 kernel of formal learning theory, being upstreamed to
-                            Lean4 <code>cslib</code> and <code>mathlib</code>. Four results it carries
-                            that the field had been citing rather than proving:</p>
-                        <ul style="padding-left: 1.5rem; line-height: 1.7; font-size: 15px;">
-                            <li><strong>Borel&ndash;analytic separation theorem</strong>: weakens the
-                                Borel-measurability hypothesis of Krapp&ndash;Wirth 2024 to
-                                analytic / null-measurable, with a strict separation witness (a concept class
-                                whose bad event is null-measurable but not Borel). Closure under patching,
-                                interpolation, and amalgamation. All main results formalised in Lean4.</li>
-                            <li><strong>Constructive MWU-based compression proof.</strong></li>
-                            <li><strong>PAC-Bayes bound</strong>: first Lean4 formalization of record.</li>
-                            <li><strong>Choquet capacitability</strong>: previously absent from Mathlib4.
-                            </li>
-                        </ul>
-                        <p style="margin-top: 0.9rem;">Formalization is the claim, checked by the Lean4 compiler.</p>
-
-                        <p style="margin-top: 1.25rem;"><strong>The fundamental theorem</strong>, stated and
-                            proved in the kernel as a single term
-                            (<code>FLT_Proofs/Theorem/PAC.lean</code>):</p>
-                        <div class="lean-code"><pre><code><span class="cmt">/-- Fundamental theorem of statistical learning (5-way equivalence, BP₅). -/</span>
-<span class="kw">theorem</span> <span class="fn">fundamental_theorem</span> (<span class="id">X</span> : <span class="kw">Type</span> <span class="id">u</span>) [<span class="ty">MeasurableSpace</span> <span class="id">X</span>]
-    [<span class="ty">MeasurableSingletonClass</span> <span class="id">X</span>]
-    (<span class="id">C</span> : <span class="ty">ConceptClass</span> <span class="id">X</span> <span class="ty">Bool</span>) [<span class="ty">MeasurableConceptClass</span> <span class="id">X</span> <span class="id">C</span>] :
-    (<span class="ty">PACLearnable</span> <span class="id">X</span> <span class="id">C</span> <span class="op">↔</span> <span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">∧</span>
-    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
-      <span class="op">∃</span> (<span class="id">k</span> : <span class="ty">ℕ</span>) (<span class="id">cs</span> : <span class="ty">CompressionSchemeWithInfo0</span> <span class="id">X</span> <span class="ty">Bool</span> <span class="id">C</span>), <span class="id">cs</span>.<span class="fn">size</span> = <span class="id">k</span>) <span class="op">∧</span>
-    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
-      <span class="op">∀</span> <span class="id">ε</span> <span class="op">&gt;</span> <span class="num">0</span>, <span class="op">∃</span> <span class="id">m₀</span>, <span class="op">∀</span> (<span class="id">D</span> : <span class="ty">MeasureTheory.Measure</span> <span class="id">X</span>),
-        <span class="ty">MeasureTheory.IsProbabilityMeasure</span> <span class="id">D</span> <span class="op">→</span>
-        <span class="op">∀</span> <span class="id">m</span> <span class="op">≥</span> <span class="id">m₀</span>, <span class="ty">RademacherComplexity</span> <span class="id">X</span> <span class="id">C</span> <span class="id">D</span> <span class="id">m</span> <span class="op">&lt;</span> <span class="id">ε</span>) <span class="op">∧</span>
-    (<span class="ty">PACLearnable</span> <span class="id">X</span> <span class="id">C</span> <span class="op">→</span>
-      <span class="op">∃</span> (<span class="id">L</span> : <span class="ty">BatchLearner</span> <span class="id">X</span> <span class="ty">Bool</span>) (<span class="id">mf</span> : <span class="ty">ℝ</span> <span class="op">→</span> <span class="ty">ℝ</span> <span class="op">→</span> <span class="ty">ℕ</span>),
-        <span class="cmt">-- PAC guarantee, sample-complexity upper bound, and matching lower bound</span>
-        ...) <span class="op">∧</span>
-    ((<span class="ty">VCDim</span> <span class="id">X</span> <span class="id">C</span> <span class="op">&lt;</span> <span class="op">⊤</span>) <span class="op">↔</span>
-      <span class="op">∃</span> (<span class="id">d</span> : <span class="ty">ℕ</span>), <span class="op">∀</span> (<span class="id">m</span> : <span class="ty">ℕ</span>), <span class="id">d</span> <span class="op">≤</span> <span class="id">m</span> <span class="op">→</span>
-        <span class="ty">GrowthFunction</span> <span class="id">X</span> <span class="id">C</span> <span class="id">m</span> <span class="op">≤</span>
-          <span class="op">∑</span> <span class="id">i</span> <span class="op">∈</span> <span class="ty">Finset</span>.<span class="fn">range</span> (<span class="id">d</span> + <span class="num">1</span>), <span class="ty">Nat</span>.<span class="fn">choose</span> <span class="id">m</span> <span class="id">i</span>) :=
-  <span class="cmt">-- BP₅: 5-way conjunction assembles from component theorems</span>
-  <span class="op">⟨</span><span class="fn">vc_characterization</span> <span class="id">X</span> <span class="id">C</span>,
-   <span class="fn">fundamental_vc_compression</span> <span class="id">X</span> <span class="id">C</span>,
-   (<span class="fn">vc_characterization</span> <span class="id">X</span> <span class="id">C</span>).<span class="fn">symm</span>.<span class="fn">trans</span> (<span class="fn">fundamental_rademacher</span> <span class="id">X</span> <span class="id">C</span>),
-   <span class="fn">pac_sample_complexity_sandwich</span> <span class="id">X</span> <span class="id">C</span>,
-   <span class="op">⟨</span><span class="fn">vcdim_finite_imp_growth_bounded</span> <span class="id">X</span> <span class="id">C</span>,
-    <span class="fn">growth_bounded_imp_vcdim_finite</span> <span class="id">X</span> <span class="id">C</span><span class="op">⟩⟩</span></code></pre></div>
-                        <p class="lean-code-caption">PAC-learnability ↔ finite VC dim ↔ bounded compression
-                            scheme ↔ vanishing Rademacher complexity ↔ polynomial growth function.
-                            Sauer–Shelah, symmetrisation, and concentration inequalities are the three
-                            loadbearing lemmas.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>Transformer Learning Theory</h4>
-                        <p class="subtitle">Measurability-theoretic foundations for attention architectures.</p>
-                        <p>Lean4 results: attention-routing measurability; softmax&ndash;argmax equivalence under
-                            appropriate limits; a universality statement (every measurable router
-                            <em>is</em> attention); and a NullMeasurable necessity result.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>Spekkens 2007 &middot; Hidden Capacity
-                            <span class="sd-tag">Synthetic Discovery</span></h4>
-                        <p class="subtitle">31 machine-checked theorems extending Spekkens's epistemic
-                            toy-theory of quantum states.</p>
-                        <p>A Lean4 formalization of Spekkens's 2007 epistemic toy-theory of quantum states,
-                            together with <strong>HC(&kappa;)</strong>: the first continuous measure of
-                            interpolation failure in epistemic theories of mechanics. HC&nbsp;=&nbsp;0 iff the
-                            theory's admissible configurations are rectangular (decomposable).</p>
-                        <p><strong>Boundary results.</strong> The four entangled states admit HC&nbsp;=&nbsp;2.00 bits;
-                            the three separable states admit HC&nbsp;=&nbsp;0. Only private-evidence
-                            conditioning collapses nonzero HC; shared evidence resolves 0% of it. A
-                            cross-domain oscillation theorem the Lean4 kernel checks by construction. Three
-                            predictions beyond Spekkens follow as corollaries and are verified in the kernel.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>LLM harness &middot; First Proof Challenge
-                            <span class="sd-tag">Synthetic Discovery</span></h4>
-                        <p class="subtitle">Operational pipeline; Harvard benchmark, commodity compute.</p>
-                        <p>An LLM-driven proof search harness that reached <strong>4 of 10</strong> on Harvard's
-                            First Proof Challenge benchmark using <strong>$32 of commodity API compute</strong>
-                            on a single MacBook. The number is not the point. The shape of the failures is.
-                            Where the harness succeeds is where formalization gates exist; where it fails is
-                            where they are absent.</p>
-                    </article>
-
                     <!-- Neuroscience -->
                     <h3 id="work-neuroscience" class="mb-4"
                         style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem; margin-top: 3rem;">
@@ -2487,225 +2562,183 @@ first `m` observations. -/</span>
 
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
 
-                <!-- STUDYING DISCOVERY WHILE DOING IT (promoted from Selected Work subsection; ordered by ascending scale) -->
-                <section id="studying-discovery">
-                    <h2>Studying Discovery While Doing It</h2>
+                <!-- MORE PROJECTS (collapsed: secondary research and coursework) -->
+                <section id="more-projects">
+                    <h2>More Projects</h2>
+
+                    <details style="border-top: 1px solid var(--color-hairline); padding-top: 1rem; margin-top: 1.5rem;">
+                        <summary style="cursor: pointer; font-weight: bold; font-size: 15px;">
+                            Expand (10 projects)
+                        </summary>
+
+                        <!-- Formal theory -->
+                        <div class="mp-group">Formal theory</div>
+
+                        <article class="deepdive" style="margin-top: 0.5rem;">
+                            <h4>Spekkens 2007 &middot; Hidden Capacity
+                                <span class="sd-tag">Synthetic Discovery</span></h4>
+                            <p class="subtitle">31 machine-checked theorems extending Spekkens's epistemic
+                                toy-theory of quantum states.</p>
+                            <p>A Lean4 formalization of Spekkens's 2007 epistemic toy-theory of quantum states,
+                                together with <strong>HC(&kappa;)</strong>: the first continuous measure of
+                                interpolation failure in epistemic theories of mechanics. HC&nbsp;=&nbsp;0 iff the
+                                theory's admissible configurations are rectangular (decomposable).</p>
+                            <p><strong>Boundary results.</strong> The four entangled states admit HC&nbsp;=&nbsp;2.00 bits;
+                                the three separable states admit HC&nbsp;=&nbsp;0. Only private-evidence
+                                conditioning collapses nonzero HC; shared evidence resolves 0% of it. A
+                                cross-domain oscillation theorem the Lean4 kernel checks by construction. Three
+                                predictions beyond Spekkens follow as corollaries and are verified in the kernel.</p>
+                        </article>
+
+                        <article class="deepdive" style="margin-top: 0.5rem;">
+                            <h4>ICM Unbundling</h4>
+                            <p class="subtitle">Lean4 formalisation of OOD geometry for factored
+                                knowledge-graph embeddings.</p>
+                            <p>Seven theorems proving that independent causal mechanisms make distribution
+                                shift geometrically visible, with VC-dimension bounds, a risk decomposition,
+                                and an entanglement-vulnerability converse. The converse does the work:
+                                <em>entanglement is a vulnerability, not a feature</em>.</p>
+                        </article>
+
+                        <article class="deepdive" style="padding: 1rem 1.5rem;">
+                            <h4 style="font-size: 16px;">FLT dataset + fine-tuned SLM</h4>
+                            <p style="line-height: 1.6; margin: 0;">Structured JSON dataset for formal learning
+                                theory paired with a fine-tuned small language model specialised in FLT
+                                formalisation. Built to close the gap between high-effort human proofs and
+                                machine-assisted formalisation. Repo:
+                                <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-dataset"
+                                    target="_blank" rel="noopener noreferrer">formal-learning-theory-dataset</a>.</p>
+                        </article>
+
+                        <!-- Applied & biomedical -->
+                        <div class="mp-group">Applied &amp; biomedical</div>
+
+                        <article class="deepdive" style="padding: 1rem 1.5rem;">
+                            <h4 style="font-size: 16px;">Deterministic hemodynamics via radiometric inference</h4>
+                            <p style="line-height: 1.6; margin: 0;">Physics-first pipeline for cuffless
+                                hemodynamics: stiffness discrimination under controlled perturbations, treated
+                                as an inverse problem against a tractable forward model rather than a regression
+                                on raw PPG.</p>
+                        </article>
+
+                        <article class="deepdive" style="padding: 1rem 1.5rem;">
+                            <h4 style="font-size: 16px;">Multigas sensor suite &middot; CO<sub>2</sub> /
+                                N<sub>2</sub>O / CH<sub>4</sub></h4>
+                            <p style="line-height: 1.6; margin: 0;">Sibling programme to Terrapulse extending
+                                low-cost field chemistry to three greenhouse gases. KOH / V<sup>2+</sup>-HCl /
+                                KI colourimetric chemistries paired with NDIR and catalytic readouts; LoD
+                                &lt; 10 ppb across species.</p>
+                        </article>
+
+                        <article class="deepdive" style="padding: 1rem 1.5rem;">
+                            <h4 style="font-size: 16px;">Siemens knee-resection robot</h4>
+                            <p style="line-height: 1.6; margin: 0;">6-DoF surgical manipulator with a physics-
+                                accurate digital twin driving pre-cut trajectory planning; &plusmn;0.2 mm
+                                bone-cut fidelity at proof-of-concept. Shared platform for kinematic
+                                verification experiments.</p>
+                        </article>
+
+                        <!-- Clientless research -->
+                        <div class="mp-group">Clientless research</div>
+
+                        <article class="deepdive" style="margin-top: 0.5rem;">
+                            <h4>Artificial Neuroscientist</h4>
+                            <p class="subtitle">Clientless research &middot; ARCNet-funded, same model as
+                                Terrapulse.</p>
+                            <p>Closed-loop spike-sorting and video-based behavioural grading wired to an
+                                automated hypothesis &rarr; proof pipeline. Studies what a minimum-viable
+                                neuroscience pipeline looks like when human-in-the-loop is optional and the
+                                protocol is ontology-driven.</p>
+                        </article>
+
+                        <!-- Coursework (was the Course Projects section) -->
+                        <div class="mp-group">Coursework</div>
+
+                        <article class="deepdive compact" style="margin-top: 0.5rem;">
+                            <h4>Creative Engineering Design &middot; Classroom Chair</h4>
+                            <p class="subtitle">PD 203, Prof. Amaresh Chakrabarti, CPDM / IISc, 2024. Group
+                                project.</p>
+                            <p>A classroom chair with a steering tripod (so it can be lifted and wheeled for easy
+                                cleaning) and a floor-pedal coupled to a dynamo that trickle-charges a phone once
+                                the rider is pedaling stably. The problem we chose to solve was classroom sleepiness,
+                                a very real pandemic.</p>
+
+                            <div class="card-photos compact">
+                                <figure>
+                                    <a href="public/images/dhruv/dhruv-gupta-pd203-chair-project-team.jpg" target="_blank">
+                                        <img src="public/images/dhruv/dhruv-gupta-pd203-chair-project-team.jpg"
+                                            alt="Chair project team at the fabrication workshop"
+                                            onerror="this.closest('figure').style.display='none'">
+                                    </a>
+                                    <figcaption>Team at the fabrication workshop.</figcaption>
+                                </figure>
+                                <figure>
+                                    <a href="public/images/dhruv/dhruv-gupta-pd203-chair-project-prototype.jpg" target="_blank">
+                                        <img src="public/images/dhruv/dhruv-gupta-pd203-chair-project-prototype.jpg"
+                                            alt="The finished chair: pedal-dynamo + clipboard + steering tripod"
+                                            onerror="this.closest('figure').style.display='none'">
+                                    </a>
+                                    <figcaption>The finished chair &middot; pedal, dynamo, clipboard, tripod.</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <article class="deepdive compact">
+                            <h4>Neuromorphic Analog VLSI Design &middot; Binary Encoder Bit Correction</h4>
+                            <p class="subtitle">E0 204, Prof. Chetan Singh Thakur, DESE / NeuRonICS Lab, IISc.</p>
+                            <p>Final project: bit-correction in a binary encoder via a neuromorphic construct.
+                                Alongside, during the course: a neuromorphic mod of SPICE, built as a local
+                                substitute because Cadence access was gated to department MTech and PhD students
+                                only.</p>
+                        </article>
+
+                        <article class="deepdive">
+                            <h4>Information&ndash;energy efficiency operator</h4>
+                            <p class="subtitle">MB 208 Theoretical and Computational Neuroscience, Prof. SP Arun,
+                                IISc.</p>
+                            <p>A complex-valued operator that expresses the energy&ndash;information tradeoff in
+                                neural computation, studied in Brian2 simulations of a two-cell post-inhibitory
+                                rebound oscillator.</p>
+
+<div class="lean-code phasor-code"><pre><span class="cmt">-- Complex efficiency phasor</span>
+<span class="id">Λ</span> <span class="op">=</span> <span class="id">|Λ|</span> <span class="op">·</span> <span class="fn">e</span><span class="pnc">^(</span><span class="op">j</span><span class="id">θ</span><span class="pnc">)</span>  <span class="op">∈</span>  <span class="ty">ℂ</span>
+
+<span class="cmt">-- Phase-lag taxonomy</span>
+<span class="ty"> θ-band           </span>   <span class="ty">Regime            </span>  <span class="ty">Functional role</span>
+ ────────────────   ──────────────────  ─────────────────────────────
+ <span class="num">0°</span>  <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">30°</span>      reactive            immediate transduction
+ <span class="num">30°</span> <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">45°</span>      memory-forming      partial integration
+ <span class="id">θ</span> <span class="op">≥</span> <span class="num">45°</span>            <span class="fn">memory onset</span>        past input dominates
+ <span class="num">60°</span> <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">75°</span>      planner/anticipatory predictive buffering
+ <span class="id">θ</span> <span class="op">≥</span> <span class="num">75°</span>            generative planner  information allocates energy
+</pre></div>
+                            <p class="lean-code-caption">Partial validation. Baseline and temperature-drift Λ posteriors
+                                recovered in Experiments 1&ndash;2; the MPMOSS falsification sweep (Experiment 3) was
+                                not completed. Mixed results; the taxonomy is a design proposal, not a validated claim.</p>
+                        </article>
+                    </details>
+                </section>
+
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+
+                <!-- PROGRAMMES FOUNDED AT IISC (ARCNet, JRD) -->
+                <section id="iisc-programmes">
+                    <h2>Programmes Founded at IISc</h2>
                     <p class="text-muted mb-6" style="max-width: 780px;">
-                        Each of the programmes below was run as a <em>nested experiment</em>: a social and
-                        research test of what makes discovery faster, more reliable, and less accidental at a
-                        given scale. The order is ascending: founder / student-club to team, team to
-                        chapter, chapter to programme, programme to research institute.
+                        Two programmes I founded and ran as an undergraduate, each with its own funding,
+                        teams and outside partners.
                     </p>
 
-                    <article class="deepdive">
-                        <h4>Virog MedTech</h4>
-                        <p class="subtitle">Founder &middot; IISc-funded student medtech club. ~5 people.
-                            Institutional grant pool of &#8377;10 L.</p>
-                        <p><strong>What was tested.</strong> Whether a five-person student team, with an
-                            institutional grant pool but no commercial pressure, could deliver three
-                            independent medtech devices from first principles on pre-clinical timelines.</p>
-                        <p><strong>Devices.</strong> OECT wound bandage; UV-SSI patch for HAI prevention;
-                            <strong>physics-driven CVD predictor</strong>.</p>
-                        <p style="background: #f9f9f9; border-left: 3px solid #000; padding: 0.55rem 0.9rem; margin-top: 0.65rem;">
-                            <strong>Highlight.</strong> The CVD predictor won
-                            <strong>1st prize at IIC 2025</strong> (IISc Innovation Challenge).
-                        </p>
-                        <p class="text-muted text-sm" style="margin-top: 0.6rem;">The club is now inactive;
-                            the three devices and the mentorship chains came out of it, and the structure of
-                            the experiment is what we kept.</p>
-                        <p class="text-muted text-sm" style="margin-top: 0.5rem;">
-                            Origin (most naive version of the work):
-                            <strong><a href="public/snapshots/mit_solve_virog_2026-04-23.html"
-                                target="_blank" rel="noopener noreferrer">Virog &middot; MIT Solve
-                                submission</a></strong>.
-                        </p>
-
-                        <div class="card-photos">
-                            <figure class="wide">
-                                <a href="public/images/dhruv/dhruv-gupta-virog-medtech-strategy-whiteboard.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-virog-medtech-strategy-whiteboard.jpg"
-                                        alt="Virog product strategy whiteboard, 2023: VADE, UV4, TTE, Virog Clinics"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Product-line whiteboard, 2023. VADE &middot; UV4 &middot; TTE &middot; Web Services &middot; Virog Clinics. Prototype cost target: $1.</figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>IISc Robotics Club</h4>
-                        <p class="subtitle">Founder &amp; President, 2022&ndash;2023. ~30 members.
-                            &#8377;5 L club budget.</p>
-                        <p><strong>What was tested.</strong> Whether parallel multi-domain student robotics
-                            projects can run concurrently under a shared budget without losing depth.
-                            Active lines under the club: lunar rover, rehab exoskeleton, drone, 6-DoF
-                            manipulator, legged-locomotion prototypes.</p>
-
-                        <p style="margin-top: 1rem;"><strong>Team Vicharaka &middot; University Rover
-                            Challenge.</strong> Outside this club, the Mars-rover team
-                            <a href="https://vicharaka.iisc.ac.in/" target="_blank"
-                                rel="noopener noreferrer">Vicharaka</a> ("one who thinks") qualified for the
-                            <a href="https://urc.marssociety.org/" target="_blank"
-                                rel="noopener noreferrer">University Rover Challenge (URC)</a>
-                            at the Mars Desert Research Station, Utah. I led the
-                            <strong>Life-Detection</strong> subsystem: biosignature-sampling and onboard
-                            assay for the Martian-soil analogue, pipelined to the rover's onboard compute.
-                            Coverage by IISc's
-                            <a href="https://connect.iisc.ac.in/2024/03/red-rover/" target="_blank"
-                                rel="noopener noreferrer"><em>Connect IISc</em>: &ldquo;Red Rover&rdquo;</a>.</p>
-
-                        <p style="margin-top: 1rem;"><strong>Prof. Pradipta Biswas's lab team &middot;
-                            ISRO IRoC-U 2024 finalist.</strong> A <em>separate</em> rover team, based in
-                            Prof. Biswas's group at the Nahar Centre for Robotics &middot; Robert Bosch
-                            Centre for Cyber-Physical Systems, IISc. The team was a finalist in the
-                            <a href="https://www.ursc.gov.in/IRoC-U2024/" target="_blank"
-                                rel="noopener noreferrer">ISRO Robotics Challenge (IRoC-U 2024)</a> run by
-                            URSC, securing a &#8377;25 L grant. I was the undergraduate team member
-                            contributing the biology half of the lunar-surface assay stack.</p>
-
-                        <div class="card-photos">
-                            <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-iisc-robotics-club-hexabot.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-iisc-robotics-club-hexabot.jpg"
-                                        alt="Hexapod walking robot built in the IISc Robotics Club"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Club prototype: 18-servo hexapod.</figcaption>
-                            </figure>
-                            <figure class="wide">
-                                <a href="public/images/dhruv/dhruv-gupta-isro-lunar-rover-biswas-lab-iisc.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-isro-lunar-rover-biswas-lab-iisc.jpg"
-                                        alt="Biswas lab ISRO IRoC-U 2024 team structure diagram"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Biswas lab IRoC-U team &middot; click to enlarge.</figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>EntIISc &middot; IISc Entrepreneurship Cell</h4>
-                        <p class="subtitle">Vice-President. 44 deep-tech proposals screened. Brokered
-                            &#8377;15 L seed pool (FSID).</p>
-                        <p><strong>What was tested.</strong> Whether a campus cell, working inside the IISc
-                            incubation structure, could route deep-tech student proposals to institutional
-                            funding at scale. Output: 44 screened proposals, Boeing sponsorship, and a
-                            working pathway to the FSID institutional grant pool.</p>
-                        <p style="margin-top: 0.7rem;"><strong>External validation.</strong>
-                            EntIISc won first place at <strong>E-merge</strong>, the inter-institution
-                            entrepreneurship-cell competition run by IIT Hyderabad's E-Cell. I pitched on
-                            behalf of the cell and served on the event's panel alongside other cell leads
-                            and invited speakers.</p>
-                        <p class="text-muted text-sm" style="margin-top: 0.6rem;">
-                            Cell overview:
-                            <strong><a href="public/snapshots/entiisc_about_2026-05-02.png"
-                                target="_blank" rel="noopener noreferrer">About EntIISc</a></strong>.
-                        </p>
-
-                        <div class="card-photos">
-                            <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-entiisc-emerge-iit-hyderabad.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-entiisc-emerge-iit-hyderabad.jpg"
-                                        alt="Dhruv Gupta pitching for EntIISc at E-merge, IIT Hyderabad"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Pitching for EntIISc at E-merge &middot; IIT Hyderabad.</figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>IEEE Computer Society / CIS Student Chapter, IISc</h4>
-                        <p class="subtitle">Chair.</p>
-                        <p><strong>What was tested.</strong> Whether the chapter could broker a concrete
-                            undergraduate-to-graduate research-exposure loop at low institutional friction, alongside
-                            running an open curriculum under the IEEE brand.</p>
-                        <p style="margin-top: 0.7rem;"><strong>&ldquo;Hire an Undergrad&rdquo; programme.</strong>
-                            The main operational artifact of my term. MTech and PhD students could post short
-                            project briefs on the chapter board and, with their supervising professor's approval,
-                            &ldquo;hire&rdquo; an undergraduate as a research assistant for a scoped piece of
-                            the project. Undergrads got first-contact research exposure on active problems
-                            (not make-work); grad students got a documented assistant pool without rewriting
-                            bureaucracy. The matching itself was lightweight: a one-page brief, a faculty sign-off
-                            line, a handshake.</p>
-                        <p style="margin-top: 0.7rem;"><strong>Other outputs.</strong> Open-source 6G lecture
-                            series.</p>
-
-                        <div class="card-photos">
-                            <figure class="wide">
-                                <a href="public/images/dhruv/dhruv-gupta-ieee-cs-chapter-iisc-team.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-ieee-cs-chapter-iisc-team.jpg"
-                                        alt="IEEE Computer Society / CIS Student Chapter, IISc: chapter event with faculty"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>IEEE CS/CIS Student Chapter, IISc &middot; event with faculty advisors.</figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>JRD Tata Innovation Support Center &middot; IISc</h4>
-                        <p class="subtitle">Founder-Director &middot; PI, 2024. 40+ students. 8 project tracks.</p>
-                        <p><strong>What was tested.</strong> Can the same operator catch the
-                            <em>center-of-mass unknown</em> in eight unrelated domains within a single summer?
-                            All 8 tracks reached working prototype; the portfolio itself is the contribution.</p>
-                        <ul style="padding-left: 1.5rem; line-height: 1.7; font-size: 14.5px; margin-top: 0.5rem;">
-                            <li><strong>Voice-first teleoperation</strong> of a robotic arm from smartphone
-                                (safety + latency trade-off).</li>
-                            <li><strong>Digital-twin-driven bionic arm</strong> with calibration drift as the
-                                primary failure mode.</li>
-                            <li><strong>Low-cost servo + encoder stack</strong> (FSM decoding of noisy
-                                inputs).</li>
-                            <li><strong>BCI/EEG &rarr; text</strong> with generative-AI coherence gates.</li>
-                            <li><strong>Physics-to-math knowledge engine</strong> (compiler as verification
-                                gate).</li>
-                            <li><strong>General-purpose multi-I/O power converter.</strong></li>
-                            <li><strong>Fuel-quality automation</strong> with Pass/Fail/Inconclusive as a
-                                first-class output.</li>
-                            <li><strong>Forensic triage</strong> with Bayesian uncertainty and mandatory
-                                justification chains.</li>
-                        </ul>
-                        <p class="text-muted text-sm" style="margin-top: 0.6rem;">Also prototyped SoTA
-                            instrumentation for the Karnataka Forensics Lab.</p>
-
-                        <div class="card-photos">
-                            <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-inaugural.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-inaugural.jpg"
-                                        alt="JRD Tata ISC inaugural session, 5 May 2024"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Inaugural session, 5 May 2024.</figcaption>
-                            </figure>
-                            <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-classroom.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-classroom.jpg"
-                                        alt="Briefing the JRD summer cohort at IISc"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Briefing the 40+-student cohort.</figcaption>
-                            </figure>
-                            <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-team-artpark.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-team-artpark.jpg"
-                                        alt="JRD Tata Innovation Support Center team at ARTPARK, IISc"
-                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
-                                </a>
-                                <figcaption>Summer team at ARTPARK.</figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="deepdive">
+                    <article class="deepdive" id="arcnet">
                         <h4>ARCNet &middot; R&amp;D venture program at ARTPARK @ IISc</h4>
-                        <p class="subtitle">Capital allocator and Research Core architect,
+                        <p class="subtitle">Founder &middot; Fund Manager and Tech Lead,
                             2024&ndash;Jun 2025. A $100,000 ARTPARK venture program in Physical AI.</p>
-                        <p><strong>The program.</strong> For a year I ran a $100,000 venture fund inside
-                            ARTPARK: I picked five student-led teams in Physical AI, put ARTPARK's capital
-                            behind them, and built the shared Research Core they worked on top of. Most won
-                            outside client work; one became a company of its own. I decided where the money
-                            went and built the technical spine; the teams took it from there. Their client
-                            work is below.</p>
+                        <p>For a year I ran a $100,000 venture fund inside ARTPARK: I picked student-led
+                            teams in Physical AI, put ARTPARK's capital behind them, and built the shared
+                            Research Core they worked on top of. Most won outside client work; one became a
+                            company of its own. I decided where the money went and built the technical
+                            spine; the teams took it from there. ARCNet also contributed to a Lean4 climate
+                            MRV project. The client work is below.</p>
 
                         <div style="margin-top: 1rem;">
                             <!-- Satsure / Satellite Cloud Segmentation -->
@@ -2850,216 +2883,167 @@ first `m` observations. -/</span>
                         </div>
                     </article>
 
-                    <article class="deepdive">
-                        <h4>ARTPARK Industry 5.0 &middot; Innovator-in-Residence</h4>
-                        <p class="subtitle">Innovator-in-Residence &middot; Board Member,
-                            2025&ndash;2026.</p>
-                        <p><strong>What it was.</strong> Innovator-in-Residence with a seat on the
-                            Industry 5.0 board, running manufacturing R&amp;D automation pilots with BEL,
-                            Bosch, and Toyota. The brief: take the lab's formal-epistemology work and make
-                            it survive contact with a real factory floor.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>Noumenal AI &middot; Principal Scientist</h4>
-                        <p class="subtitle">Full-time, 2026&ndash;Present. Bengaluru.</p>
-                        <p>Building Pearl's causality up from the foundations in Lean4, toward a
-                            consolidated causal learning theory we mean to open-source. And a new way to
-                            publish machine-learning and statistics research: mechanized review held to the
-                            strictest standard, with an AI scientist that keeps the field's knowledge
-                            current.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>ARTPARK @ IISc &middot; Senior Researcher</h4>
-                        <p class="subtitle">Part-time, 2026&ndash;Present. Hybrid.</p>
-                        <p>Autodidactic intelligence: AI that intervenes on its own data to learn the
-                            mechanisms behind what it sees, and works on itself to find better
-                            representations of them.</p>
-                    </article>
-                </section>
-
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
-
-                <!-- COURSE PROJECTS (mini-theses, final projects, exercises that produced real artifacts) -->
-                <section id="course-projects">
-                    <h2>Course Projects</h2>
-                    <p class="text-muted mb-6">Cool projects from coursework.</p>
-
-                    <article class="deepdive">
-                        <h4>Creative Engineering Design &middot; Classroom Chair</h4>
-                        <p class="subtitle">PD 203, Prof. Amaresh Chakrabarti, CPDM / IISc, 2024. Group
-                            project.</p>
-                        <p>A classroom chair with a steering tripod (so it can be lifted and wheeled for easy
-                            cleaning) and a floor-pedal coupled to a dynamo that trickle-charges a phone once
-                            the rider is pedaling stably. The problem we chose to solve was classroom sleepiness,
-                            a very real pandemic.</p>
+                    <article class="deepdive" id="jrd">
+                        <h4>JRD Tata Innovation Support Center &middot; IISc</h4>
+                        <p class="subtitle">Founder-Director &middot; PI, 2024. Summer research camp:
+                            40+ students, 8 project tracks.</p>
+                        <p>A funded summer research camp, housed at the JRD Tata Memorial Library and
+                            supported by ARTPARK and the IISc UG Office. Its students built technology for
+                            the Karnataka forensics department, DRDO and the Indian Air Force, and all eight
+                            tracks reached a working prototype. As part of the programme, I taught tech
+                            entrepreneurship through paid courses at IISc and IIT Delhi.</p>
+                        <ul style="padding-left: 1.5rem; line-height: 1.7; font-size: 14.5px; margin-top: 0.5rem;">
+                            <li><strong>Voice-first teleoperation</strong> of a robotic arm from a
+                                smartphone.</li>
+                            <li><strong>Digital-twin-driven bionic arm.</strong></li>
+                            <li><strong>Low-cost servo and encoder stack</strong>, with FSM decoding of noisy
+                                inputs.</li>
+                            <li><strong>BCI/EEG to text</strong>: low-density EEG decoded to language, with a
+                                coherence-checked LLM post-edit stage.</li>
+                            <li><strong>Physics-to-math knowledge engine</strong>: a generate-and-verify
+                                pipeline that produced 500+ labelled mechanics problems with verified
+                                solutions.</li>
+                            <li><strong>General-purpose multi-I/O power converter.</strong></li>
+                            <li><strong>Fuel-quality automation</strong> with the Indian Air Force, with
+                                Pass/Fail/Inconclusive as a first-class output.</li>
+                            <li><strong>Forensic triage</strong> for the Karnataka forensics department, with
+                                Bayesian uncertainty and mandatory justification chains, and instrumentation
+                                prototyped for the Karnataka Forensics Lab.</li>
+                        </ul>
 
                         <div class="card-photos">
                             <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-pd203-chair-project-team.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-pd203-chair-project-team.jpg"
-                                        alt="Chair project team at the fabrication workshop"
+                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-inaugural.jpg" target="_blank">
+                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-inaugural.jpg"
+                                        alt="JRD Tata ISC inaugural session, 5 May 2024"
                                         onerror="this.parentElement.parentElement.parentElement.style.display='none'">
                                 </a>
-                                <figcaption>Team at the fabrication workshop.</figcaption>
+                                <figcaption>Inaugural session, 5 May 2024.</figcaption>
                             </figure>
                             <figure>
-                                <a href="public/images/dhruv/dhruv-gupta-pd203-chair-project-prototype.jpg" target="_blank">
-                                    <img src="public/images/dhruv/dhruv-gupta-pd203-chair-project-prototype.jpg"
-                                        alt="The finished chair: pedal-dynamo + clipboard + steering tripod"
+                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-classroom.jpg" target="_blank">
+                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-iisc-classroom.jpg"
+                                        alt="Briefing the JRD summer cohort at IISc"
                                         onerror="this.parentElement.parentElement.parentElement.style.display='none'">
                                 </a>
-                                <figcaption>The finished chair &middot; pedal, dynamo, clipboard, tripod.</figcaption>
+                                <figcaption>Briefing the 40+-student cohort.</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="public/images/dhruv/dhruv-gupta-jrd-innovation-center-team-artpark.jpg" target="_blank">
+                                    <img src="public/images/dhruv/dhruv-gupta-jrd-innovation-center-team-artpark.jpg"
+                                        alt="JRD Tata Innovation Support Center team at ARTPARK, IISc"
+                                        onerror="this.parentElement.parentElement.parentElement.style.display='none'">
+                                </a>
+                                <figcaption>Summer team at ARTPARK.</figcaption>
                             </figure>
                         </div>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>Neuromorphic Analog VLSI Design &middot; Binary Encoder Bit Correction</h4>
-                        <p class="subtitle">E0 204, Prof. Chetan Singh Thakur, DESE / NeuRonICS Lab, IISc.</p>
-                        <p>Final project: bit-correction in a binary encoder via a neuromorphic construct.
-                            Alongside, during the course: a neuromorphic mod of SPICE, built as a local
-                            substitute because Cadence access was gated to department MTech and PhD students
-                            only.</p>
-                    </article>
-
-                    <article class="deepdive">
-                        <h4>Information&ndash;energy efficiency operator</h4>
-                        <p class="subtitle">MB 208 Theoretical and Computational Neuroscience, Prof. SP Arun,
-                            IISc.</p>
-                        <p>A complex-valued operator that expresses the energy&ndash;information tradeoff in
-                            neural computation, studied in Brian2 simulations of a two-cell post-inhibitory
-                            rebound oscillator.</p>
-
-<div class="lean-code phasor-code"><pre><span class="cmt">-- Complex efficiency phasor</span>
-<span class="id">Λ</span> <span class="op">=</span> <span class="id">|Λ|</span> <span class="op">·</span> <span class="fn">e</span><span class="pnc">^(</span><span class="op">j</span><span class="id">θ</span><span class="pnc">)</span>  <span class="op">∈</span>  <span class="ty">ℂ</span>
-
-<span class="cmt">-- Phase-lag taxonomy</span>
-<span class="ty"> θ-band           </span>   <span class="ty">Regime            </span>  <span class="ty">Functional role</span>
- ────────────────   ──────────────────  ─────────────────────────────
- <span class="num">0°</span>  <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">30°</span>      reactive            immediate transduction
- <span class="num">30°</span> <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">45°</span>      memory-forming      partial integration
- <span class="id">θ</span> <span class="op">≥</span> <span class="num">45°</span>            <span class="fn">memory onset</span>        past input dominates
- <span class="num">60°</span> <span class="op">≤</span> <span class="id">θ</span> <span class="op">&lt;</span> <span class="num">75°</span>      planner/anticipatory predictive buffering
- <span class="id">θ</span> <span class="op">≥</span> <span class="num">75°</span>            generative planner  information allocates energy
-</pre></div>
-                        <p class="lean-code-caption">Partial validation. Baseline and temperature-drift Λ posteriors
-                            recovered in Experiments 1&ndash;2; the MPMOSS falsification sweep (Experiment 3) was
-                            not completed. Mixed results; the taxonomy is a design proposal, not a validated claim.</p>
                     </article>
                 </section>
 
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
 
-                <!-- MORE PROJECTS (collapsible dropdown for clientless / secondary research) -->
-                <section id="more-projects">
-                    <h2>More Projects</h2>
+                <!-- STUDENT CLUBS AND VOLUNTEERING (IISc) -->
+                <section id="volunteering">
+                    <h2>Student Clubs &amp; Volunteering</h2>
+                    <p class="text-muted mb-6">Volunteer roles at IISc, alongside the degree.</p>
 
-                    <details style="border-top: 1px solid var(--color-hairline); padding-top: 1rem; margin-top: 1.5rem;">
-                        <summary style="cursor: pointer; font-weight: bold; font-size: 15px;">
-                            Expand (9 projects)
-                        </summary>
+                    <article class="deepdive compact">
+                        <h4>IISc Robotics Club</h4>
+                        <p class="subtitle">Founder &amp; President, 2022&ndash;2023. ~30 members,
+                            &#8377;5 L club budget.</p>
+                        <p>Parallel student projects under one budget: lunar rover, rehab exoskeleton,
+                            drone, 6-DoF manipulator and legged-locomotion prototypes. Outside the club, I
+                            led the Life-Detection subsystem (biosignature sampling and an onboard assay)
+                            for the Mars-rover team
+                            <a href="https://vicharaka.iisc.ac.in/" target="_blank"
+                                rel="noopener noreferrer">Vicharaka</a>, which qualified for the
+                            <a href="https://urc.marssociety.org/" target="_blank"
+                                rel="noopener noreferrer">University Rover Challenge</a> at the Mars Desert
+                            Research Station, Utah
+                            (<a href="https://connect.iisc.ac.in/2024/03/red-rover/" target="_blank"
+                                rel="noopener noreferrer"><em>Connect IISc</em>: &ldquo;Red Rover&rdquo;</a>).
+                            Separately, I contributed the biology half of the lunar-surface assay stack to
+                            Prof. Pradipta Biswas's lab team, a finalist in the
+                            <a href="https://www.ursc.gov.in/IRoC-U2024/" target="_blank"
+                                rel="noopener noreferrer">ISRO Robotics Challenge (IRoC-U 2024)</a> that
+                            secured a &#8377;25 L grant.</p>
+                    </article>
 
-                        <!-- Clientless research -->
-                        <div class="mp-group">Clientless research</div>
+                    <article class="deepdive compact">
+                        <h4>Virog MedTech</h4>
+                        <p class="subtitle">Founder &middot; IISc-funded student medtech club, ~5 people,
+                            &#8377;10 L institutional grant pool.</p>
+                        <p>Three devices from first principles: an OECT wound bandage, a UV-SSI patch for
+                            HAI prevention, and a physics-driven CVD predictor. The CVD predictor won
+                            <strong>1st prize at IIC 2025</strong> (IISc Innovation Challenge). The club is
+                            now inactive. Origin:
+                            <a href="public/snapshots/mit_solve_virog_2026-04-23.html" target="_blank"
+                                rel="noopener noreferrer">Virog &middot; MIT Solve submission</a>.</p>
+                    </article>
 
-                        <article class="deepdive" style="margin-top: 0.5rem;">
-                            <h4>Artificial Neuroscientist</h4>
-                            <p class="subtitle">Clientless research &middot; ARCNet-funded, same model as
-                                Terrapulse.</p>
-                            <p>Closed-loop spike-sorting and video-based behavioural grading wired to an
-                                automated hypothesis &rarr; proof pipeline. Studies what a minimum-viable
-                                neuroscience pipeline looks like when human-in-the-loop is optional and the
-                                protocol is ontology-driven.</p>
-                        </article>
+                    <article class="deepdive compact">
+                        <h4>EntIISc &middot; IISc Entrepreneurship Cell</h4>
+                        <p class="subtitle">Vice-President.</p>
+                        <p>Screened 44 deep-tech student proposals and brokered a &#8377;15 L seed pool
+                            (FSID), with Boeing sponsorship. EntIISc won first place at
+                            <strong>E-merge</strong>, the inter-institution entrepreneurship-cell
+                            competition run by IIT Hyderabad's E-Cell; I pitched for the cell and served on
+                            the event's panel.
+                            <a href="public/snapshots/entiisc_about_2026-05-02.png" target="_blank"
+                                rel="noopener noreferrer">About EntIISc</a>.</p>
+                    </article>
 
-                        <!-- Applied & biomedical -->
-                        <div class="mp-group">Applied &amp; biomedical (secondary)</div>
+                    <article class="deepdive compact">
+                        <h4>IEEE Computer Society / CIS Student Chapter, IISc</h4>
+                        <p class="subtitle">Co-Chair.</p>
+                        <p>Ran &ldquo;Hire an Undergrad&rdquo;: MTech and PhD students posted short project
+                            briefs and, with their supervising professor's approval, took on an
+                            undergraduate as a research assistant for a scoped piece of the project. Also an
+                            open-source 6G lecture series.</p>
+                    </article>
 
-                        <article class="deepdive" style="margin-top: 0.5rem;">
-                            <h4>Cerebral Blood Flow &middot; SPG wearable (with Continue Research)</h4>
-                            <p class="subtitle">Physics world-model &rarr; novel sensing &rarr; cross-modal
-                                transfer.</p>
-                            <p>A cerebral-blood-flow physics world-model feeding an SPG-based wearable sensor;
-                                brain phantoms for controlled validation; and a transfer-learning bridge from
-                                SPG to PPG so the physics stays tethered to the sensor that survives reality.</p>
-                        </article>
-
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Deterministic hemodynamics via radiometric inference</h4>
-                            <p style="line-height: 1.6; margin: 0;">Physics-first pipeline for cuffless
-                                hemodynamics: stiffness discrimination under controlled perturbations, treated
-                                as an inverse problem against a tractable forward model rather than a regression
-                                on raw PPG.</p>
-                        </article>
-
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Multigas sensor suite &middot; CO<sub>2</sub> /
-                                N<sub>2</sub>O / CH<sub>4</sub></h4>
-                            <p style="line-height: 1.6; margin: 0;">Sibling programme to Terrapulse extending
-                                low-cost field chemistry to three greenhouse gases. KOH / V<sup>2+</sup>-HCl /
-                                KI colourimetric chemistries paired with NDIR and catalytic readouts; LoD
-                                &lt; 10 ppb across species.</p>
-                        </article>
-
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Siemens knee-resection robot</h4>
-                            <p style="line-height: 1.6; margin: 0;">6-DoF surgical manipulator with a physics-
-                                accurate digital twin driving pre-cut trajectory planning; &plusmn;0.2 mm
-                                bone-cut fidelity at proof-of-concept. Shared platform for kinematic
-                                verification experiments.</p>
-                        </article>
-
-                        <!-- Formal theory -->
-                        <div class="mp-group">Formal theory (secondary)</div>
-
-                        <article class="deepdive" style="margin-top: 0.5rem;">
-                            <h4>ICM Unbundling</h4>
-                            <p class="subtitle">Lean4 formalisation of OOD geometry for factored
-                                knowledge-graph embeddings.</p>
-                            <p>Seven theorems proving that independent causal mechanisms make distribution
-                                shift geometrically visible, with VC-dimension bounds, a risk decomposition,
-                                and an entanglement-vulnerability converse. The converse does the work:
-                                <em>entanglement is a vulnerability, not a feature</em>.</p>
-                        </article>
-
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">FLT dataset + fine-tuned SLM</h4>
-                            <p style="line-height: 1.6; margin: 0;">Structured JSON dataset for formal learning
-                                theory paired with a fine-tuned small language model specialised in FLT
-                                formalisation. Built to close the gap between high-effort human proofs and
-                                machine-assisted formalisation. Repo:
-                                <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-dataset"
-                                    target="_blank" rel="noopener noreferrer">formal-learning-theory-dataset</a>.</p>
-                        </article>
-
-                        <!-- Synthetic discovery (projects tagged but secondary depth) -->
-                        <div class="mp-group">Synthetic discovery (secondary)</div>
-
-                        <article class="deepdive" style="margin-top: 0.5rem;">
-                            <h4>Knowledge-creation engine (JRD)
-                                <span class="sd-tag">Synthetic Discovery</span></h4>
-                            <p class="subtitle">Generate-and-verify pipeline for physics problems.</p>
-                            <p>Compile/filter workflow producing <strong>500+ labelled mechanics problems with
-                                    verified solutions</strong>. A concrete test of whether synthetic problem
-                                generation can cross the quality threshold required for training data. The
-                                answer was yes, when verification is load-bearing.</p>
-                        </article>
-
-                        <article class="deepdive" style="margin-top: 0.5rem;">
-                            <h4>BCI/EEG &rarr; text with generative-AI post-editing (JRD)</h4>
-                            <p class="subtitle">Neural signal decoding with coherence-checked synthesis.</p>
-                            <p>Decoding pipeline from low-density EEG to natural-language text, with synthetic
-                                data augmentation and a coherence-checked LLM post-edit stage. Exploratory
-                                decoding metrics; the useful result was the post-edit gate: without it, fluent
-                                hallucination dominates.</p>
-                        </article>
-
-                        <!-- Neuroscience -->
-                        <div class="mp-group">Neuroscience (secondary)</div>
-
-                    </details>
+                    <div class="card-photos compact">
+                        <figure>
+                            <a href="public/images/dhruv/dhruv-gupta-iisc-robotics-club-hexabot.jpg" target="_blank">
+                                <img src="public/images/dhruv/dhruv-gupta-iisc-robotics-club-hexabot.jpg"
+                                    alt="Hexapod walking robot built in the IISc Robotics Club"
+                                    loading="lazy" onerror="this.closest('figure').style.display='none'">
+                            </a>
+                            <figcaption>Robotics Club: 18-servo hexapod.</figcaption>
+                        </figure>
+                        <figure class="wide">
+                            <a href="public/images/dhruv/dhruv-gupta-isro-lunar-rover-biswas-lab-iisc.jpg" target="_blank">
+                                <img src="public/images/dhruv/dhruv-gupta-isro-lunar-rover-biswas-lab-iisc.jpg"
+                                    alt="Biswas lab ISRO IRoC-U 2024 team structure diagram"
+                                    loading="lazy" onerror="this.closest('figure').style.display='none'">
+                            </a>
+                            <figcaption>Biswas lab IRoC-U team &middot; click to enlarge.</figcaption>
+                        </figure>
+                        <figure class="wide">
+                            <a href="public/images/dhruv/dhruv-gupta-virog-medtech-strategy-whiteboard.jpg" target="_blank">
+                                <img src="public/images/dhruv/dhruv-gupta-virog-medtech-strategy-whiteboard.jpg"
+                                    alt="Virog product strategy whiteboard, 2023: VADE, UV4, TTE, Virog Clinics"
+                                    loading="lazy" onerror="this.closest('figure').style.display='none'">
+                            </a>
+                            <figcaption>Virog product-line whiteboard, 2023.</figcaption>
+                        </figure>
+                        <figure>
+                            <a href="public/images/dhruv/dhruv-gupta-entiisc-emerge-iit-hyderabad.jpg" target="_blank">
+                                <img src="public/images/dhruv/dhruv-gupta-entiisc-emerge-iit-hyderabad.jpg"
+                                    alt="Dhruv Gupta pitching for EntIISc at E-merge, IIT Hyderabad"
+                                    loading="lazy" onerror="this.closest('figure').style.display='none'">
+                            </a>
+                            <figcaption>Pitching for EntIISc at E-merge, IIT Hyderabad.</figcaption>
+                        </figure>
+                        <figure class="wide">
+                            <a href="public/images/dhruv/dhruv-gupta-ieee-cs-chapter-iisc-team.jpg" target="_blank">
+                                <img src="public/images/dhruv/dhruv-gupta-ieee-cs-chapter-iisc-team.jpg"
+                                    alt="IEEE Computer Society / CIS Student Chapter, IISc: chapter event with faculty"
+                                    loading="lazy" onerror="this.closest('figure').style.display='none'">
+                            </a>
+                            <figcaption>IEEE CS/CIS Student Chapter event with faculty advisors.</figcaption>
+                        </figure>
+                    </div>
                 </section>
 
                 <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
