@@ -2735,6 +2735,40 @@
             font-size: 17px;
             font-weight: 400;
         }
+        /* Compact contents column */
+        @media (min-width: 1100px) {
+            #layout {
+                gap: 40px clamp(28px, 3.5vw, 56px);
+            }
+
+            #toc {
+                flex: 0 0 180px;
+                max-width: 180px;
+                gap: 10px;
+                font-size: 14px;
+                line-height: 1.35;
+            }
+        }
+
+        #toc .toc-group {
+            gap: 1px;
+            padding-top: 6px;
+        }
+
+        #toc .toc-group-label {
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+
+        #toc a {
+            font-size: 15px;
+            padding: 1px 0;
+        }
+
+        #toc a.sub {
+            padding-left: 10px;
+            font-size: 14px;
+        }
     </style>
 </head>
 
