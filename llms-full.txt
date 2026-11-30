@@ -132,8 +132,8 @@ LLM harness → compile-filter pipelines → verified research outputs.
   on a MacBook. Studies what a minimum-viable automated
   hypothesis → proof pipeline looks like.
 
-- **World-Model Specification (WMSpec)** — a Lean-backed theory page and
-  formal corpus for evaluating and deriving world-model representations.
+- **World-Model Specification (WMSpec)**: a Lean-backed formal corpus
+  for evaluating and deriving world-model representations.
   WMSpec treats a world model as a certified relation between a
   representation, declared target family, readout budget, and dynamics.
   Positive theory comes first: McShane readability (`lipschitz_readout_iff`),
@@ -143,8 +143,7 @@ LLM harness → compile-filter pipelines → verified research outputs.
   finite Fisher-Rao witnesses (`finite_fisherRao_risk_bound`,
   `fisherRao_mapPMF_le`), and derived world models for conserved targets
   (`bisimilarity_pureKernel_of_conserved`). Boundary results identify exact
-  collapse, metric, dynamics, and objective-invariance failures. Public page:
-  https://zetesislabs.com/research/world-models.html.
+  collapse, metric, dynamics, and objective-invariance failures.
 
 ### Layer 3 — Industrial & Biomedical Pilots
 

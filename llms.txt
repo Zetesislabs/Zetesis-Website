@@ -13,7 +13,6 @@ Dhruv Gupta (b. 31 December 2002, Bengaluru, India). Principal Investigator at Z
 - [Home](https://zetesislabs.com/): Zetesis Labs positioning, services, pilots, intelligence stack
 - [Dhruv Gupta — PI profile](https://zetesislabs.com/dhruv.html): full work record, live GitHub integration, research programme, contact
 - [Research — epistemology, AI, economics](https://zetesislabs.com/research.html): the three research threads, each with its own page
-- [World-Model Specification](https://zetesislabs.com/research/world-models.html): living theory page for WMSpec, presenting the positive construction first: canonical latent quotients, readout and dynamics characterizations, metric witnesses, derived world models, and boundary results
 - [Consulting — industrial & applied engagements](https://zetesislabs.com/consulting.html): causal world-models, neurosymbolic twins, sensor calibration
 - [People](https://zetesislabs.com/people.html): Dhruv Gupta (PI) and Gopika Kannan (advisor)
 - [CV (PDF)](https://zetesislabs.com/public/dhruv_gupta_resume_v7.pdf): machine-readable curriculum vitae, two-page lean mathematical style
