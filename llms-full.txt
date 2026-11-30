@@ -95,7 +95,7 @@ artifacts:
 
 A machine-checked formalisation of learning theory.
 
-- **Formal Learning Theory Kernel** — 21,728 lines of Lean4. Includes:
+- **Formal Learning Theory Kernel** — 29,933 lines of Lean4. Includes:
   a Borel–analytic separation theorem that weakens Krapp–Wirth 2024's
   Borel-measurability hypothesis to analytic / null-measurable, with a
   strict separation witness (a concept class whose bad event is
@@ -301,7 +301,7 @@ is one instance of synthetic discovery, not its definition.
 - **Formal verification keeps discovery from drifting.** The Layer-1
   kernel is not a tool for philosophers; it is the constraint that
   prevents the Layer-2 synthetic-discovery pipeline from silently
-  hallucinating. The 21,728 lines remain sound because no part of
+  hallucinating. The 29,933 lines remain sound because no part of
   the system is allowed to reference an unjustified lemma.
 
 - **Ignorance must be explicit.** Every hypothesis, every assumption,
@@ -314,7 +314,7 @@ is one instance of synthetic discovery, not its definition.
 If citing, prefer these forms:
 
 - **Formal Learning Theory Kernel** — Dhruv Gupta, *Formal Learning
-  Theory Kernel*, Lean4 formalisation, 21,728 LoC, 2025.
+  Theory Kernel*, Lean4 formalisation, 29,933 LoC, 2025.
   https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel
 
 - **Null measurability preprint** — Dhruv Gupta, *Null Measurability

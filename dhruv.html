@@ -2261,7 +2261,7 @@ first `m` observations. -/</span>
                     <article class="deepdive">
                         <h4>Formal Learning Theory Kernel
                             <span class="sd-tag">Synthetic Discovery</span></h4>
-                        <p class="subtitle">21,728 lines of Lean4, machine-checked with no gaps.
+                        <p class="subtitle">29,933 lines of Lean4, machine-checked with no gaps.
                             Companion to <strong><a href="https://arxiv.org/abs/2604.25028"
                             target="_blank" rel="noopener noreferrer"><em>Null Measurability at the
                             Symmetrization Interface in VC Learning</em></a></strong>
@@ -2320,9 +2320,14 @@ first `m` observations. -/</span>
                     <article class="deepdive">
                         <h4>Transformer Learning Theory</h4>
                         <p class="subtitle">Measurability-theoretic foundations for attention architectures.</p>
-                        <p>Lean4 results: attention-routing measurability; softmax&ndash;argmax equivalence under
-                            appropriate limits; a universality statement (every measurable router
-                            <em>is</em> attention); and a NullMeasurable necessity result.</p>
+                        <p>A Lean4 formalization of a certified, computable generalization bound for a
+                            transformer attention head that holds for the IEEE binary32 program it actually
+                            runs, with depth-<em>L</em> stack versions; and the measurability cliff: as
+                            attention sharpens from soft to hard, its bad event drops from Borel to
+                            non-Borel while the hard side stays learnable. No <code>sorry</code>; standard
+                            axioms only.
+                            <a href="https://github.com/Zetetic-Dhruv/transformer-learning-theory"
+                                target="_blank" rel="noopener noreferrer">Repository</a>.</p>
                     </article>
 
                     <article class="deepdive">
