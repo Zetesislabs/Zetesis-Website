@@ -55,10 +55,13 @@
 
     <!-- Content-Security-Policy: locked to known origins. 'unsafe-inline' retained for this page's inline CSS/JS; can be tightened with hashes later. -->
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data: https://ghchart.rshah.org; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'self'; form-action 'self';">
+        content="default-src 'self'; img-src 'self' data: https://ghchart.rshah.org; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; base-uri 'self'; form-action 'self';">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <link rel="stylesheet" href="output.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
 
     <!-- Schema.org Person: structured data for search engines and LLM crawlers.
          TODO: when ORCID / Google Scholar / X-Twitter / arXiv author URLs exist,
@@ -1320,6 +1323,1027 @@
                 margin-bottom: 0.5rem;
             }
         }
+
+        /* ============================================================
+           Monograph theme (from the "Home - Monograph" design canvas).
+           Overrides the older rules above. Photos stay in colour.
+           ============================================================ */
+        :root {
+            --color-background: #F1F0EC;
+            --color-foreground: #111111;
+            --color-muted: #55534E;
+            --color-hairline: #C9C7C0;
+            --mono-panel: #E6E4DE;
+            --font-sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+            --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+            --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+        }
+
+        body {
+            background: var(--color-background);
+            color: var(--color-foreground);
+            font-family: var(--font-serif);
+            font-size: 19px;
+            line-height: 1.6;
+            font-optical-sizing: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--color-foreground);
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--color-foreground);
+            outline-offset: 3px;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.84em;
+            background: var(--mono-panel);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
+        .text-muted {
+            color: var(--color-muted);
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 clamp(20px, 4vw, 56px) 40px;
+        }
+
+        /* Header */
+        .container > nav {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px 32px;
+            padding: 20px 0;
+            margin: 0;
+            border-bottom: 0;
+            text-align: left;
+            font-family: var(--font-sans);
+        }
+
+        .container > nav a {
+            text-decoration: none;
+        }
+
+        .container > nav .site-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 44px;
+            color: inherit;
+        }
+
+        .container > nav .site-brand img {
+            height: 28px;
+            width: auto;
+        }
+
+        .container > nav .site-brand span {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+        }
+
+        .container > nav .site-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 26px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .container > nav .site-links a {
+            padding: 10px 0;
+        }
+
+        .container > nav .site-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Hero */
+        #hero {
+            padding-top: clamp(36px, 5vw, 64px);
+            scroll-margin-top: 0;
+        }
+
+        #hero .hero-rule {
+            border-top: 6px solid var(--color-foreground);
+            padding-top: 18px;
+        }
+
+        #hero h1 {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: clamp(76px, 15vw, 224px) !important;
+            line-height: 0.84;
+            letter-spacing: -0.055em;
+        }
+
+        #hero h1 span {
+            display: block;
+        }
+
+        #hero .hero-cols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 48px clamp(32px, 5vw, 80px);
+            margin-top: clamp(40px, 5vw, 72px);
+            border-top: 1px solid var(--color-foreground);
+            padding-top: 28px;
+        }
+
+        #hero .hero-side {
+            flex: 1 1 260px;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        #hero .hero-roles,
+        #hero .hero-place {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-size: 17px;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+
+        #hero .hero-place {
+            font-weight: 400;
+            color: var(--color-muted);
+        }
+
+        #hero .hero-photo {
+            margin: 0;
+        }
+
+        #hero .hero-photo img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            object-position: 50% 30%;
+        }
+
+        #hero .hero-photo figcaption {
+            margin-top: 8px;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            color: var(--color-muted);
+        }
+
+        #hero .hero-main {
+            flex: 999 1 460px;
+            min-width: 0;
+            max-width: 860px;
+        }
+
+        #hero .hero-lede {
+            margin: 0 0 32px;
+            font-size: clamp(26px, 2.6vw, 34px);
+            line-height: 1.28;
+            letter-spacing: -0.01em;
+            text-wrap: pretty;
+        }
+
+        #hero .hero-lede strong {
+            font-weight: 600;
+        }
+
+        #hero .hero-body {
+            columns: 2 300px;
+            column-gap: 40px;
+        }
+
+        #hero .hero-body p {
+            margin: 0 0 18px;
+            break-inside: avoid;
+            text-wrap: pretty;
+        }
+
+        #hero .hero-contact {
+            margin-top: 36px;
+            border-top: 1px solid var(--color-foreground);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+            gap: 0 32px;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        #hero .hero-contact a {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-hairline);
+            text-decoration: none;
+        }
+
+        #hero .hero-contact a:hover {
+            text-decoration: underline;
+        }
+
+        /* Contents column and main column */
+        #layout {
+            display: block;
+            padding-top: clamp(72px, 8vw, 120px);
+        }
+
+        #toc {
+            display: none;
+        }
+
+        #content {
+            min-width: 0;
+            max-width: 860px;
+        }
+
+        @media (min-width: 1100px) {
+            #layout {
+                display: flex;
+                gap: 40px clamp(32px, 5vw, 80px);
+                align-items: flex-start;
+            }
+
+            #toc {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                flex: 1 1 260px;
+                max-width: 340px;
+                position: sticky;
+                top: 24px;
+                max-height: calc(100vh - 48px);
+                overflow-y: auto;
+                padding: 0;
+                font-family: var(--font-sans);
+                font-weight: 500;
+                font-size: 16px;
+                line-height: 1.5;
+            }
+
+            #content {
+                flex: 999 1 460px;
+            }
+        }
+
+        #toc .toc-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 0;
+            padding-top: 10px;
+            border-top: 1px solid var(--color-foreground);
+        }
+
+        #toc .toc-group-label {
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-muted);
+            margin: 0;
+        }
+
+        #toc ol {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        #toc li {
+            padding: 0;
+        }
+
+        #toc a {
+            display: block;
+            padding: 5px 0;
+            margin: 0;
+            border: 0;
+            font-size: 16px;
+            color: var(--color-foreground);
+            text-decoration: none;
+        }
+
+        #toc a.sub {
+            padding-left: 14px;
+            font-size: 14px;
+            color: var(--color-muted);
+        }
+
+        #toc a:hover,
+        #toc a.active {
+            color: var(--color-foreground);
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+        }
+
+        /* Sections */
+        .section-rule {
+            border: 0;
+            border-top: 1px solid var(--color-hairline);
+            margin: 40px 0;
+        }
+
+        #content > section {
+            padding: 18px 0 8px;
+            border-top: 6px solid var(--color-foreground);
+            margin-top: clamp(96px, 10vw, 150px);
+        }
+
+        #content > section:first-of-type {
+            margin-top: 0;
+        }
+
+        #content > section > h2 {
+            display: block;
+            margin: 0 0 28px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: clamp(44px, 5.6vw, 84px) !important;
+            line-height: 0.95;
+            letter-spacing: -0.045em;
+            text-wrap: balance;
+        }
+
+        #content > section > p.text-muted,
+        #content > section > p.mb-6 {
+            margin: 0 0 28px;
+            font-size: 18px;
+            color: var(--color-muted);
+            text-wrap: pretty;
+        }
+
+        #content > section > h3,
+        #content h3.subhead {
+            margin: 72px 0 4px;
+            padding-top: 14px;
+            border-top: 1px solid var(--color-foreground);
+            border-bottom: 0;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 30px !important;
+            line-height: 1.15;
+            letter-spacing: -0.025em;
+        }
+
+        section[id] {
+            scroll-margin-top: 24px;
+        }
+
+        /* Definition rows (Appointments, Education & Awards) */
+        .cred-grid {
+            display: grid;
+            grid-template-columns: minmax(110px, 13rem) minmax(0, 1fr);
+            gap: 18px 32px;
+            margin: 0 0 40px;
+        }
+
+        .cred-grid dt {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 20px;
+            line-height: 1.3;
+            letter-spacing: -0.005em;
+            text-transform: none;
+            color: var(--color-foreground);
+            padding-top: 18px;
+            border-top: 1px solid var(--color-foreground);
+        }
+
+        .cred-grid dd {
+            margin: 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--color-foreground);
+            line-height: 1.6;
+            text-wrap: pretty;
+        }
+
+        .cred-grid dd strong {
+            font-weight: 600;
+        }
+
+        @media (max-width: 700px) {
+            .cred-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .cred-grid dt {
+                margin-top: 18px;
+            }
+
+            .cred-grid dd {
+                border-top: 0;
+                padding-top: 6px;
+            }
+        }
+
+        /* Articles (formerly bordered cards) */
+        .deepdive,
+        .deepdive.compact {
+            border: 0;
+            padding: 0;
+            margin: 44px 0 0;
+            display: flow-root;
+        }
+
+        .deepdive h4,
+        .deepdive.compact h4 {
+            margin: 0 0 6px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 24px;
+            line-height: 1.22;
+            letter-spacing: -0.02em;
+            text-wrap: balance;
+        }
+
+        .deepdive .subtitle,
+        .deepdive.compact .subtitle {
+            margin: 0 0 16px;
+            font-style: italic;
+            font-size: 17px;
+            color: var(--color-muted);
+            text-wrap: pretty;
+        }
+
+        .deepdive p,
+        .deepdive.compact p {
+            line-height: 1.6;
+            margin: 0 0 14px;
+            text-wrap: pretty;
+        }
+
+        .deepdive ul {
+            font-size: 18px !important;
+            line-height: 1.6 !important;
+        }
+
+        .sd-tag {
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 8px;
+            padding: 1px 9px 2px;
+            border: 1px solid var(--color-foreground);
+            border-radius: 0;
+            background: transparent;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            font-style: normal;
+            letter-spacing: 0.02em;
+            text-transform: none;
+            color: var(--color-foreground);
+            white-space: nowrap;
+        }
+
+        .logo-badge {
+            display: block;
+            margin: 0 0 14px;
+        }
+
+        .logo-badge img {
+            display: block;
+            max-height: 34px;
+            width: auto;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+            gap: 0;
+            margin: 20px 0 22px;
+            border-top: 1px solid var(--color-foreground);
+            border-bottom: 1px solid var(--color-foreground);
+        }
+
+        .metric-grid .m {
+            border: 0;
+            padding: 14px 16px 14px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .metric-grid .m .n {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 30px;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .metric-grid .m .l {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            line-height: 1.35;
+            color: var(--color-muted);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        /* Photographs: a grid of 4:3 frames, in colour. Diagrams sit whole on white. */
+        .card-photos,
+        .card-photos.compact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+            gap: 24px 20px;
+            margin: 28px 0 8px;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .card-photos.compact {
+            grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+        }
+
+        .card-photos figure,
+        .card-photos figure.wide,
+        .card-photos.compact figure {
+            width: auto;
+            margin: 0;
+        }
+
+        .card-photos img,
+        .card-photos.compact img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: none;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border: 0;
+            background: var(--mono-panel);
+        }
+
+        .card-photos figure.wide a {
+            background: #FFFFFF;
+            padding: 16px;
+        }
+
+        .card-photos figure.wide img,
+        .card-photos.compact figure.wide img {
+            aspect-ratio: auto;
+            height: auto;
+            max-height: none;
+            object-fit: contain;
+            background: #FFFFFF;
+        }
+
+        .card-photos figcaption {
+            margin-top: 10px;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.45;
+            font-style: normal;
+            color: var(--color-muted);
+            text-wrap: pretty;
+        }
+
+        @media (max-width: 600px) {
+            .card-photos figure,
+            .card-photos figure.wide,
+            .card-photos.compact figure {
+                width: auto;
+            }
+        }
+
+        .temple-photo {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin: 4px 0 20px;
+            border: 1px solid var(--color-hairline);
+        }
+
+        /* Lean code: light panel, ink rule on the left */
+        .lean-code {
+            margin: 8px 0 14px;
+            padding: 18px 20px;
+            background: var(--mono-panel);
+            border: 0;
+            border-left: 3px solid var(--color-foreground);
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .lean-code::before {
+            content: none;
+            display: none;
+        }
+
+        .lean-code pre,
+        .lean-code code {
+            font-family: var(--font-mono);
+            color: var(--color-foreground);
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            font-size: inherit;
+        }
+
+        .lean-code .cmt { color: var(--color-muted); font-style: italic; }
+        .lean-code .kw  { color: var(--color-foreground); font-weight: 600; }
+        .lean-code .ty  { color: var(--color-foreground); font-style: italic; }
+        .lean-code .id,
+        .lean-code .fn,
+        .lean-code .op,
+        .lean-code .num,
+        .lean-code .pnc { color: var(--color-foreground); }
+
+        .lean-code-caption {
+            margin: -2px 0 16px;
+            font-size: 15px;
+            font-style: italic;
+            color: var(--color-muted);
+        }
+
+        /* Display maths and paper figures */
+        .math-display {
+            margin: 22px 0 18px;
+            padding: 18px 22px;
+            background: #FFFFFF;
+            border: 0;
+            border-top: 1px solid var(--color-foreground);
+            font-family: var(--font-serif);
+        }
+
+        .math-display .math-label {
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-style: italic;
+            color: var(--color-muted);
+        }
+
+        .math-display .math-eq {
+            font-size: 22px;
+            padding: 6px 0;
+        }
+
+        .paper-figure {
+            margin: 24px 0 20px;
+            text-align: left;
+        }
+
+        .paper-figure > a {
+            display: block;
+            background: #FFFFFF;
+            padding: 16px;
+        }
+
+        .paper-figure img,
+        .paper-figure-wide img {
+            display: block;
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            border: 0;
+            padding: 0;
+            background: #FFFFFF;
+        }
+
+        .paper-figure figcaption,
+        .paper-figure-wide figcaption {
+            max-width: none;
+            margin: 10px 0 0;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--color-muted);
+            text-wrap: pretty;
+        }
+
+        .paper-figure figcaption strong {
+            font-weight: 600;
+            color: var(--color-muted);
+        }
+
+        /* ARCNet client rows */
+        .client-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            padding: 20px 0;
+            border: 0;
+            border-top: 1px solid var(--color-foreground);
+        }
+
+        .client-row .logo-slot {
+            flex: 0 0 108px;
+            height: auto;
+            padding-top: 4px;
+            display: block;
+        }
+
+        .client-row .logo-slot img {
+            display: block;
+            max-height: 34px;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .client-row > div:last-child {
+            flex: 999 1 300px;
+            min-width: 0;
+        }
+
+        .client-row .client-title {
+            margin: 0 0 2px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 19px;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+
+        .client-row .client-tagline {
+            font-family: var(--font-sans);
+            font-size: 14px;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--color-muted);
+        }
+
+        .client-row .client-desc {
+            margin: 10px 0 8px;
+            font-size: 17px;
+            line-height: 1.55;
+            color: var(--color-foreground);
+        }
+
+        .client-row .client-links {
+            margin: 0;
+            font-size: 15px;
+            color: var(--color-muted);
+        }
+
+        @media (max-width: 600px) {
+            .client-row {
+                display: flex;
+            }
+
+            .client-row .logo-slot {
+                flex-basis: 100%;
+            }
+        }
+
+        /* More Projects dropdown */
+        .more-details {
+            margin-top: 32px;
+            border-top: 1px solid var(--color-foreground);
+            padding-top: 16px;
+        }
+
+        .more-details > summary {
+            cursor: pointer;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 17px;
+        }
+
+        .mp-group,
+        .mp-group:first-child {
+            margin: 48px 0 -20px;
+            padding-bottom: 0;
+            border-bottom: 0;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-foreground);
+        }
+
+        /* Open Source */
+        #gh-stats {
+            background: var(--mono-panel);
+            border: 1px solid var(--color-hairline);
+            padding: 18px 22px;
+            margin: 0 0 32px;
+            font-family: var(--font-sans);
+            font-size: 16px;
+        }
+
+        #gh-stats p {
+            font-family: var(--font-serif);
+        }
+
+        .oss-table-wrap {
+            overflow-x: auto;
+            margin: 8px 0 0;
+        }
+
+        .oss-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .oss-table th,
+        .oss-table td {
+            text-align: left;
+            vertical-align: top;
+            padding: 16px 18px 16px 0;
+            border-top: 1px solid var(--color-foreground);
+        }
+
+        .oss-table thead th {
+            padding-top: 0;
+            padding-bottom: 8px;
+            border-top: 0;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-muted);
+        }
+
+        .oss-table tbody tr:last-child th,
+        .oss-table tbody tr:last-child td {
+            border-bottom: 1px solid var(--color-foreground);
+        }
+
+        .oss-table tbody th {
+            min-width: 11rem;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 19px;
+            letter-spacing: -0.015em;
+        }
+
+        .oss-table tbody th span {
+            display: block;
+            margin-top: 2px;
+            font-weight: 400;
+            font-size: 14px;
+            letter-spacing: 0;
+            color: var(--color-muted);
+        }
+
+        .oss-table td.oss-status {
+            min-width: 9rem;
+            font-family: var(--font-sans);
+            font-size: 15px;
+            color: var(--color-muted);
+        }
+
+        #gh-contrib {
+            background: transparent;
+            border: 0;
+            padding: 0;
+        }
+
+        /* Contact and footer */
+        .contact-card {
+            max-width: 760px;
+            margin: 0 0 20px;
+            padding: 26px 28px;
+            background: #FFFFFF;
+            border: 1px solid var(--color-hairline);
+        }
+
+        .contact-card p {
+            margin: 0 0 14px;
+        }
+
+        .contact-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 22px;
+            padding: 4px 0;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        #content > footer {
+            margin-top: 96px;
+            padding: 28px 0 56px;
+            border-top: 6px solid var(--color-foreground);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px 32px;
+            text-align: left;
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        #content > footer .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 24px;
+        }
+
+        #content > footer .footer-links a {
+            padding: 10px 0;
+        }
+
+        #content > footer .footer-mark {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--color-muted);
+        }
+
+        #content > footer .footer-mark img {
+            height: 18px;
+            width: auto;
+            opacity: 0.7;
+        }
+
+        #reading-progress {
+            background: var(--color-foreground);
+        }
+
+        /* The site-wide nav rule in output.css also hits these two navs: reset it. */
+        #hero .hero-contact,
+        #content > footer .footer-links {
+            border-bottom: 0;
+            padding-bottom: 0;
+            margin-bottom: 0;
+            text-align: left;
+        }
+
+        #content > footer .footer-links {
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        #content ul {
+            list-style: disc;
+        }
+
+        #content ul li::marker {
+            color: var(--color-muted);
+        }
+
+        /* Phones: output.css stacks table rows into boxed cards; keep them as ruled rows instead. */
+        @media (max-width: 768px) {
+            .oss-table tr {
+                margin: 0;
+                padding: 14px 0 8px;
+                border: 0;
+                border-top: 1px solid var(--color-foreground);
+            }
+
+            .oss-table th,
+            .oss-table td,
+            .oss-table tbody tr:last-child th,
+            .oss-table tbody tr:last-child td {
+                padding: 0 0 6px;
+                border: 0;
+            }
+
+            .oss-table tbody tr:last-child {
+                border-bottom: 1px solid var(--color-foreground);
+            }
+        }
+
+        #back-to-top {
+            font-family: var(--font-sans);
+            background: var(--color-foreground);
+        }
+
+        .skip-link:focus {
+            background: var(--color-foreground);
+        }
     </style>
 </head>
 
@@ -1330,20 +2354,77 @@
 
     <div class="container">
         <!-- Navigation -->
-        <nav>
-            <div class="flex items-center gap-4">
-                <a href="index.html" class="flex items-center gap-4"
-                    style="text-decoration: none; color: inherit;">
-                    <img src="public/images/logos/Zetesis_logo.png" alt="Zetesis" style="height: 32px; width: auto;">
-                    <div style="font-weight: bold; font-size: 20px;">Zetesis Labs</div>
-                </a>
-            </div>
-            <div class="flex gap-4">
+        <nav aria-label="Site">
+            <a href="index.html" class="site-brand">
+                <img src="public/images/logos/Zetesis_logo.png" alt="Zetesis">
+                <span>Zetesis Labs</span>
+            </a>
+            <div class="site-links">
                 <a href="index.html">Main</a>
                 <a href="research/ai.html">My Research</a>
                 <a href="research/epistemology.html">Philosophy of Science</a>
             </div>
         </nav>
+
+        <!-- HERO (full width, above the contents column) -->
+        <section id="hero">
+            <div class="hero-rule"></div>
+            <h1><span>Dhruv</span> <span>Gupta</span></h1>
+            <div class="hero-cols">
+                <div class="hero-side">
+                    <p class="hero-roles">Principal Investigator, Zetesis Labs &middot;<br>
+                        Principal Scientist, Noumenal AI &middot;<br>
+                        Senior Researcher, <a href="public/snapshots/artpark_zetesis_2026-04-23.html" target="_blank"
+                            rel="noopener noreferrer">ARTPARK @ IISc</a> &middot;<br>
+                        Guest Lecturer, <a href="https://lnkd.in/p/dKpgpeQk" target="_blank"
+                            rel="noopener noreferrer">Columbia University</a></p>
+                    <p class="hero-place">Bengaluru, India</p>
+                    <figure class="hero-photo">
+                        <img src="public/images/dhruv/dhruv-gupta-portrait.jpg" alt="Dhruv Gupta"
+                            onerror="this.parentElement.style.display='none'">
+                        <figcaption>Bengaluru, 2026</figcaption>
+                    </figure>
+                </div>
+                <div class="hero-main">
+                    <p class="hero-lede">
+                        Knowledge has become ubiquitous. Too much so, in fact. But knowledge is
+                        not the only component of reasoning. <strong>Ignorance is the
+                        other.</strong> This is exactly what my lab, <a href="index.html">Zetesis</a>,
+                        and my personal research study, through the lenses of logic, systems and
+                        the practice of science.
+                    </p>
+                    <div class="hero-body">
+                        <p>
+                            Ignorance is the cause of internal, non-trivial structure in our
+                            communication and our thinking. Variables in models, sentence structure in
+                            any exploratory conversation: the shape of ignorance guides discovery at
+                            every scale, from personal to global.
+                        </p>
+                        <p>
+                            Ignorance has rich structure. You can even label and describe it, which is
+                            precisely what questions are.
+                        </p>
+                        <p>
+                            Not all questions are equal, and some are inherently more valuable than
+                            others. A class of questions is tied to action: decisions. Their design
+                            matters immensely for businesses and organizations.
+                        </p>
+                    </div>
+                    <nav class="hero-contact" aria-label="Contact">
+                        <a href="mailto:dhruv@zetesislabs.com">dhruv@zetesislabs.com</a>
+                        <a href="mailto:dhruvgupta@iisc.ac.in">dhruvgupta@iisc.ac.in</a>
+                        <a href="tel:+918059996663">+91 80599 96663</a>
+                        <a href="https://linkedin.com/in/dhruv-gupta-iir" target="_blank"
+                            rel="noopener noreferrer">LinkedIn</a>
+                        <a href="https://github.com/Zetetic-Dhruv" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                        <a href="public/dhruv_gupta_resume_v7.pdf">CV (PDF)</a>
+                        <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-book"
+                            target="_blank" rel="noopener noreferrer">FLT Textbook</a>
+                    </nav>
+                </div>
+            </div>
+        </section>
 
         <div id="layout">
             <!-- Sticky table of contents -->
@@ -1351,7 +2432,7 @@
                 <div class="toc-group">
                     <div class="toc-group-label">Profile</div>
                     <ol>
-                        <li><a href="#hero">Hero</a></li>
+                        <li><a href="#hero">Top</a></li>
                         <li><a href="#appointments">Appointments</a></li>
                         <li><a href="#education-awards">Education &amp; Awards</a></li>
                         <li><a href="#scholarly-articles">Peer-Reviewed Work</a></li>
@@ -1368,9 +2449,9 @@
                     <ol>
                         <li><a href="#programme">The Programme</a></li>
                         <li><a href="#work">Selected Work</a></li>
-                        <li style="padding-left: 0.9rem;"><a href="#work-formal" style="font-size: 12px;">&middot; Formal Kernels</a></li>
-                        <li style="padding-left: 0.9rem;"><a href="#work-pilots" style="font-size: 12px;">&middot; Applied Pilots</a></li>
-                        <li style="padding-left: 0.9rem;"><a href="#work-neuroscience" style="font-size: 12px;">&middot; Neuroscience</a></li>
+                        <li><a href="#work-formal" class="sub">Formal Kernels</a></li>
+                        <li><a href="#work-pilots" class="sub">Applied Pilots</a></li>
+                        <li><a href="#work-neuroscience" class="sub">Neuroscience</a></li>
                         <li><a href="#more-projects">More Projects</a></li>
                     </ol>
                 </div>
@@ -1390,67 +2471,7 @@
             </aside>
 
             <main id="content">
-                <!-- HERO -->
-                <section id="hero">
-                    <div class="hero-row">
-                        <div class="hero-text">
-                            <h1 style="font-size: 44px; margin-bottom: 0.5rem;">Dhruv Gupta</h1>
-                            <p class="font-bold text-lg mb-2">Principal Investigator, Zetesis Labs &middot;
-                                Principal Scientist, Noumenal AI &middot;
-                                Senior Researcher, <a href="public/snapshots/artpark_zetesis_2026-04-23.html" target="_blank"
-                                    rel="noopener noreferrer">ARTPARK @ IISc</a> &middot;
-                                Guest Lecturer, <a href="https://lnkd.in/p/dKpgpeQk" target="_blank"
-                                    rel="noopener noreferrer">Columbia University</a></p>
-                            <p class="italic text-muted mb-6">Bengaluru, India</p>
-
-                            <div style="max-width: 760px; margin-bottom: 1.5rem;">
-                                <p style="font-size: 20px; line-height: 1.55; margin-bottom: 0.9rem;">
-                                    Knowledge has become ubiquitous. Too much so, in fact. But knowledge is
-                                    not the only component of reasoning. <strong>Ignorance is the
-                                    other.</strong> This is exactly what my lab, <a href="index.html">Zetesis</a>,
-                                    and my personal research study, through the lenses of logic, systems and
-                                    the practice of science.
-                                </p>
-                                <p style="font-size: 17px; line-height: 1.65; margin-bottom: 0.75rem;">
-                                    Ignorance is the cause of internal, non-trivial structure in our
-                                    communication and our thinking. Variables in models, sentence structure in
-                                    any exploratory conversation: the shape of ignorance guides discovery at
-                                    every scale, from personal to global.
-                                </p>
-                                <p style="font-size: 17px; line-height: 1.65; margin-bottom: 0.75rem;">
-                                    Ignorance has rich structure. You can even label and describe it, which is
-                                    precisely what questions are.
-                                </p>
-                                <p style="font-size: 17px; line-height: 1.65; margin-bottom: 0;">
-                                    Not all questions are equal, and some are inherently more valuable than
-                                    others. A class of questions is tied to action: decisions. Their design
-                                    matters immensely for businesses and organizations.
-                                </p>
-                            </div>
-
-                            <div class="flex gap-6 text-sm mb-6" style="flex-wrap: wrap;">
-                                <a href="mailto:dhruv@zetesislabs.com">dhruv@zetesislabs.com</a>
-                                <a href="mailto:dhruvgupta@iisc.ac.in">dhruvgupta@iisc.ac.in</a>
-                                <a href="tel:+918059996663">+91 80599 96663</a>
-                                <a href="https://linkedin.com/in/dhruv-gupta-iir" target="_blank"
-                                    rel="noopener noreferrer">LinkedIn</a>
-                                <a href="https://github.com/Zetetic-Dhruv" target="_blank"
-                                    rel="noopener noreferrer">GitHub</a>
-                                <a href="public/dhruv_gupta_resume_v7.pdf">CV (PDF)</a>
-                                <a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-book"
-                                    target="_blank" rel="noopener noreferrer">FLT Textbook</a>
-                            </div>
-                        </div>
-
-                        <figure class="hero-portrait">
-                            <img src="public/images/dhruv/dhruv-gupta-portrait.jpg" alt="Dhruv Gupta"
-                                onerror="this.parentElement.style.display='none'">
-                            <figcaption class="caption">Bengaluru, 2026</figcaption>
-                        </figure>
-                    </div>
-                </section>
-
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- APPOINTMENTS (current and recent roles) -->
                 <section id="appointments">
@@ -1512,7 +2533,7 @@
                     </dl>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- EDUCATION & AWARDS (moved to top, was 'Credentials & Recognition') -->
                 <section id="education-awards">
@@ -1584,9 +2605,7 @@
                                     on climate as a control system with epistemic limits.
                                 </li>
                             </ul>
-                            <p style="margin: 0.9rem 0 0 0.35rem; padding: 0.3rem 0 0.3rem 0.85rem;
-                                border-left: 2px solid var(--color-hairline); font-size: 14px;
-                                line-height: 1.55;">
+                            <p style="margin: 14px 0 0;">
                                 <strong><a href="public/magnetic_fields_in_the_heavens.pdf"
                                     target="_blank" rel="noopener noreferrer"><em>Magnetic Fields in the
                                     Heavens</em></a></strong>, a problem set written for a national physics
@@ -1639,7 +2658,7 @@
                     </div>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- PEER-REVIEWED WORK (preprints, upstream library contributions, theses) -->
                 <section id="scholarly-articles">
@@ -2180,34 +3199,87 @@ first `m` observations. -/</span>
                     </article>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- OPEN SOURCE (live from GitHub) -->
                 <section id="open-source">
                     <h2>Open Source</h2>
                     <p class="text-muted mb-6">
-                        Personal and Zetesis research code, live from
+                        Two Lean4 libraries of mine and my merged contributions to Mathlib and cslib, where
+                        parts of the kernel have cleared upstream review. Everything else is on
                         <a href="https://github.com/Zetetic-Dhruv" target="_blank"
-                            rel="noopener noreferrer">@Zetetic-Dhruv</a>.
-                        ARCNet client deployments (Satsure, School of Meaningful Experiences, Open Science
-                        Stack) are listed with their clients under <a href="#arcnet">ARCNet</a>.
+                            rel="noopener noreferrer">@Zetetic-Dhruv</a>; ARCNet client deployments are listed
+                        with their clients under <a href="#arcnet">ARCNet</a>.
                     </p>
 
-                    <div id="gh-stats" class="border p-4 mb-8 bg-gray-50" aria-live="polite">
+                    <div id="gh-stats" aria-live="polite">
                         <!-- PRERENDER_STATS_START -->
                         <div class="text-muted text-sm">Loading profile data from GitHub&hellip;</div>
                         <!-- PRERENDER_STATS_END -->
                     </div>
 
-                    <h3 class="mb-4">Repositories</h3>
-                    <div id="gh-repos" class="flex flex-col gap-4 mb-8" aria-live="polite">
-                        <!-- PRERENDER_REPOS_START -->
-                        <div class="text-muted text-sm">Loading repositories&hellip;</div>
-                        <!-- PRERENDER_REPOS_END -->
+                    <h3 class="mb-4">Selected projects</h3>
+                    <div class="oss-table-wrap" role="region" aria-label="Selected open-source projects" tabindex="0">
+                        <table class="oss-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Project</th>
+                                    <th scope="col">My work</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row"><a href="https://github.com/leanprover-community/mathlib4"
+                                            target="_blank" rel="noopener noreferrer">Mathlib</a>
+                                        <span>leanprover-community/mathlib4</span></th>
+                                    <td>Assouad's dual VC bound
+                                        (<a href="https://github.com/leanprover-community/mathlib4/pull/38319"
+                                            target="_blank" rel="noopener noreferrer">#38319</a>), and six further
+                                        results on finite sets, set cardinality, intervals and exponential bounds
+                                        (<a href="https://github.com/leanprover-community/mathlib4/pull/45161" target="_blank" rel="noopener noreferrer">#45161</a>,
+                                        <a href="https://github.com/leanprover-community/mathlib4/pull/45615" target="_blank" rel="noopener noreferrer">#45615</a>,
+                                        <a href="https://github.com/leanprover-community/mathlib4/pull/45617" target="_blank" rel="noopener noreferrer">#45617</a>,
+                                        <a href="https://github.com/leanprover-community/mathlib4/pull/45628" target="_blank" rel="noopener noreferrer">#45628</a>,
+                                        <a href="https://github.com/leanprover-community/mathlib4/pull/45636" target="_blank" rel="noopener noreferrer">#45636</a>,
+                                        <a href="https://github.com/leanprover-community/mathlib4/pull/46096" target="_blank" rel="noopener noreferrer">#46096</a>).</td>
+                                    <td class="oss-status">7 merged, Aug&ndash;Nov 2026</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><a href="https://github.com/leanprover/cslib"
+                                            target="_blank" rel="noopener noreferrer">cslib</a>
+                                        <span>leanprover/cslib</span></th>
+                                    <td>The version-space abstraction for PAC learning
+                                        (<a href="https://github.com/leanprover/cslib/pull/592"
+                                            target="_blank" rel="noopener noreferrer">#592</a>, detailed under
+                                        <a href="#scholarly-articles">Peer-Reviewed Work</a>) and the version space
+                                        lattice (<a href="https://github.com/leanprover/cslib/pull/730"
+                                            target="_blank" rel="noopener noreferrer">#730</a>).</td>
+                                    <td class="oss-status">2 merged, May and Jul 2026</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><a href="https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel"
+                                            target="_blank" rel="noopener noreferrer">Formal Learning Theory Kernel</a>
+                                        <span>Zetetic-Dhruv/formal-learning-theory-kernel</span></th>
+                                    <td>The fundamental theorem of statistical learning as a five-way equivalence,
+                                        with the measurability, compression and PAC-Bayes results behind it
+                                        (<a href="#work-formal">Selected Work</a>).</td>
+                                    <td class="oss-status">29,933 lines of Lean4, no gaps</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><a href="https://github.com/Zetetic-Dhruv/transformer-learning-theory"
+                                            target="_blank" rel="noopener noreferrer">Transformer Learning Theory</a>
+                                        <span>Zetetic-Dhruv/transformer-learning-theory</span></th>
+                                    <td>A certified generalization bound for an attention head as the IEEE binary32
+                                        program it runs, and the soft-to-hard measurability cliff.</td>
+                                    <td class="oss-status">Lean4, no <code>sorry</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <h3 class="mb-4">Contribution Activity <span class="text-muted text-sm">(last year)</span></h3>
-                    <div id="gh-contrib" class="border p-4 bg-gray-50" style="overflow-x: auto;">
+                    <h3 class="mb-4">Contribution Activity <span class="text-muted">(last year)</span></h3>
+                    <div id="gh-contrib" style="overflow-x: auto;">
                         <div class="text-muted text-sm">Loading contribution graphs&hellip;</div>
                     </div>
 
@@ -2218,7 +3290,7 @@ first `m` observations. -/</span>
                     </p>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- PROGRAMME CONTEXT -->
                 <section id="programme">
@@ -2244,7 +3316,7 @@ first `m` observations. -/</span>
                     </p>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- SELECTED WORK (formal kernels, then applied pilots, then neuroscience) -->
                 <section id="work">
@@ -2254,8 +3326,7 @@ first `m` observations. -/</span>
                         research projects generated and maintained using AI.</p>
 
                     <!-- Formal Kernels -->
-                    <h3 id="work-formal" class="mb-4"
-                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem;">
+                    <h3 id="work-formal">
                         Formal Kernels &middot; Lean4</h3>
 
                     <article class="deepdive">
@@ -2342,14 +3413,12 @@ first `m` observations. -/</span>
                     </article>
 
                     <!-- Applied Pilots -->
-                    <h3 id="work-pilots" class="mb-4"
-                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem; margin-top: 3rem;">
+                    <h3 id="work-pilots">
                         Applied Pilots &middot; Industrial &amp; Biomedical</h3>
 
                     <article class="deepdive">
-                        <span style="float: right; display: inline-block; background: #000; padding: 8px 14px; margin: 0 0 0.75rem 1rem; line-height: 0;">
+                        <span class="logo-badge">
                             <img src="public/images/logos/ather.svg" alt="Ather Energy"
-                                style="height: 28px; max-width: 120px; filter: invert(100%); display: block;"
                                 onerror="this.parentElement.style.display='none'">
                         </span>
                         <h4>Ather Energy &middot; Robotic welding reliability (K383)</h4>
@@ -2397,9 +3466,8 @@ first `m` observations. -/</span>
                     </article>
 
                     <article class="deepdive">
-                        <img src="public/images/logos/temple.jpg"
+                        <img src="public/images/logos/temple.jpg" class="temple-photo"
                             alt="Temple wearable: cerebral-blood-flow sensor (Continue Research / Eternal)"
-                            style="float: right; width: 200px; height: auto; margin: 0 0 0.75rem 1.25rem; object-fit: cover;"
                             onerror="this.style.display='none'">
                         <h4>Temple &middot; Sensor validation &amp; causal calibration</h4>
                         <p class="subtitle">Speckle plethysmography feasibility; phantom-first.
@@ -2522,8 +3590,7 @@ first `m` observations. -/</span>
                     </article>
 
                     <!-- Neuroscience -->
-                    <h3 id="work-neuroscience" class="mb-4"
-                        style="font-size: 20px; border-bottom: 1px solid var(--color-hairline); padding-bottom: 0.5rem; margin-top: 3rem;">
+                    <h3 id="work-neuroscience">
                         Neuroscience Modeling</h3>
 
                     <article class="deepdive">
@@ -2565,21 +3632,21 @@ first `m` observations. -/</span>
 
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- MORE PROJECTS (collapsed: secondary research and coursework) -->
                 <section id="more-projects">
                     <h2>More Projects</h2>
 
-                    <details style="border-top: 1px solid var(--color-hairline); padding-top: 1rem; margin-top: 1.5rem;">
-                        <summary style="cursor: pointer; font-weight: bold; font-size: 15px;">
+                    <details class="more-details">
+                        <summary>
                             Expand (10 projects)
                         </summary>
 
                         <!-- Formal theory -->
                         <div class="mp-group">Formal theory</div>
 
-                        <article class="deepdive" style="margin-top: 0.5rem;">
+                        <article class="deepdive">
                             <h4>Spekkens 2007 &middot; Hidden Capacity
                                 <span class="sd-tag">Synthetic Discovery</span></h4>
                             <p class="subtitle">31 machine-checked theorems extending Spekkens's epistemic
@@ -2595,7 +3662,7 @@ first `m` observations. -/</span>
                                 predictions beyond Spekkens follow as corollaries and are verified in the kernel.</p>
                         </article>
 
-                        <article class="deepdive" style="margin-top: 0.5rem;">
+                        <article class="deepdive">
                             <h4>ICM Unbundling</h4>
                             <p class="subtitle">Lean4 formalisation of OOD geometry for factored
                                 knowledge-graph embeddings.</p>
@@ -2605,9 +3672,9 @@ first `m` observations. -/</span>
                                 <em>entanglement is a vulnerability, not a feature</em>.</p>
                         </article>
 
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">FLT dataset + fine-tuned SLM</h4>
-                            <p style="line-height: 1.6; margin: 0;">Structured JSON dataset for formal learning
+                        <article class="deepdive">
+                            <h4>FLT dataset + fine-tuned SLM</h4>
+                            <p>Structured JSON dataset for formal learning
                                 theory paired with a fine-tuned small language model specialised in FLT
                                 formalisation. Built to close the gap between high-effort human proofs and
                                 machine-assisted formalisation. Repo:
@@ -2618,26 +3685,26 @@ first `m` observations. -/</span>
                         <!-- Applied & biomedical -->
                         <div class="mp-group">Applied &amp; biomedical</div>
 
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Deterministic hemodynamics via radiometric inference</h4>
-                            <p style="line-height: 1.6; margin: 0;">Physics-first pipeline for cuffless
+                        <article class="deepdive">
+                            <h4>Deterministic hemodynamics via radiometric inference</h4>
+                            <p>Physics-first pipeline for cuffless
                                 hemodynamics: stiffness discrimination under controlled perturbations, treated
                                 as an inverse problem against a tractable forward model rather than a regression
                                 on raw PPG.</p>
                         </article>
 
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Multigas sensor suite &middot; CO<sub>2</sub> /
+                        <article class="deepdive">
+                            <h4>Multigas sensor suite &middot; CO<sub>2</sub> /
                                 N<sub>2</sub>O / CH<sub>4</sub></h4>
-                            <p style="line-height: 1.6; margin: 0;">Sibling programme to Terrapulse extending
+                            <p>Sibling programme to Terrapulse extending
                                 low-cost field chemistry to three greenhouse gases. KOH / V<sup>2+</sup>-HCl /
                                 KI colourimetric chemistries paired with NDIR and catalytic readouts; LoD
                                 &lt; 10 ppb across species.</p>
                         </article>
 
-                        <article class="deepdive" style="padding: 1rem 1.5rem;">
-                            <h4 style="font-size: 16px;">Siemens knee-resection robot</h4>
-                            <p style="line-height: 1.6; margin: 0;">6-DoF surgical manipulator with a physics-
+                        <article class="deepdive">
+                            <h4>Siemens knee-resection robot</h4>
+                            <p>6-DoF surgical manipulator with a physics-
                                 accurate digital twin driving pre-cut trajectory planning; &plusmn;0.2 mm
                                 bone-cut fidelity at proof-of-concept. Shared platform for kinematic
                                 verification experiments.</p>
@@ -2646,7 +3713,7 @@ first `m` observations. -/</span>
                         <!-- Clientless research -->
                         <div class="mp-group">Clientless research</div>
 
-                        <article class="deepdive" style="margin-top: 0.5rem;">
+                        <article class="deepdive">
                             <h4>Artificial Neuroscientist</h4>
                             <p class="subtitle">Clientless research &middot; ARCNet-funded, same model as
                                 Terrapulse.</p>
@@ -2659,7 +3726,7 @@ first `m` observations. -/</span>
                         <!-- Coursework (was the Course Projects section) -->
                         <div class="mp-group">Coursework</div>
 
-                        <article class="deepdive compact" style="margin-top: 0.5rem;">
+                        <article class="deepdive compact">
                             <h4>Creative Engineering Design &middot; Classroom Chair</h4>
                             <p class="subtitle">PD 203, Prof. Amaresh Chakrabarti, CPDM / IISc, 2024. Group
                                 project.</p>
@@ -2724,7 +3791,7 @@ first `m` observations. -/</span>
                     </details>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- PROGRAMMES FOUNDED AT IISC (ARCNet, JRD) -->
                 <section id="iisc-programmes">
@@ -2749,12 +3816,10 @@ first `m` observations. -/</span>
                             <!-- Satsure / Satellite Cloud Segmentation -->
                             <div class="client-row">
                                 <div class="logo-slot">
-                                    <span style="display: inline-block; background: #000; padding: 6px 10px; line-height: 0;">
-                                        <img src="public/images/logos/kaleideo.png"
-                                            alt="Kaleideo (by Satsure)"
-                                            style="max-width: 80px; max-height: 36px; display: block; object-fit: contain;"
-                                            onerror="this.parentElement.style.display='none'">
-                                    </span>
+                                    <img src="public/images/logos/kaleideo.png"
+                                        alt="Kaleideo (by Satsure)"
+                                        style="filter: invert(100%);"
+                                        onerror="this.style.display='none'">
                                 </div>
                                 <div>
                                     <h5 class="client-title">Satsure &middot; KALIDEO</h5>
@@ -2846,10 +3911,9 @@ first `m` observations. -/</span>
 
                             <!-- LeanAide / Prof. Siddhartha Gadgil, IISc -->
                             <div class="client-row">
-                                <div class="logo-slot" style="height: 104px;">
+                                <div class="logo-slot">
                                     <img src="public/images/logos/iisc.jpg"
                                         alt="Indian Institute of Science"
-                                        style="max-width: 104px; max-height: 104px;"
                                         onerror="this.style.display='none'">
                                 </div>
                                 <div>
@@ -2945,7 +4009,7 @@ first `m` observations. -/</span>
                     </article>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- STUDENT CLUBS AND VOLUNTEERING (IISc) -->
                 <section id="volunteering">
@@ -3051,20 +4115,19 @@ first `m` observations. -/</span>
                     </div>
                 </section>
 
-                <hr style="border: 0; border-top: 1px solid #ddd; margin: 3rem 0;">
+                <hr class="section-rule">
 
                 <!-- CONTACT -->
                 <section id="contact">
                     <h2>Contact</h2>
-                    <div class="border p-6 mb-6" style="max-width: 780px;">
+                    <div class="contact-card">
                         <p class="mb-4">
                             The most useful opening is a paragraph describing <em>the problem</em>,
                             <em>the constraints</em>, and what <em>solved</em> would look like. I read everything
                             directly.
                         </p>
                         <p class="mb-4">
-                            Write to <a href="mailto:dhruv@zetesislabs.com?subject=Zetesis%20Inquiry"
-                                style="font-weight: bold;">dhruv@zetesislabs.com</a>, or to my IISc address
+                            Write to <a href="mailto:dhruv@zetesislabs.com?subject=Zetesis%20Inquiry">dhruv@zetesislabs.com</a>, or to my IISc address
                             <a href="mailto:dhruvgupta@iisc.ac.in">dhruvgupta@iisc.ac.in</a> for academic
                             correspondence.
                         </p>
@@ -3074,34 +4137,26 @@ first `m` observations. -/</span>
                         </p>
                     </div>
 
-                    <div class="bg-black text-white p-6" style="max-width: 780px;">
-                        <div class="flex gap-8" style="flex-wrap: wrap; align-items: center;">
-                            <a href="mailto:dhruv@zetesislabs.com" class="text-white"
-                                style="text-decoration: underline;">dhruv@zetesislabs.com</a>
-                            <a href="mailto:dhruvgupta@iisc.ac.in" class="text-white"
-                                style="text-decoration: underline;">dhruvgupta@iisc.ac.in</a>
-                            <a href="tel:+918059996663" class="text-white"
-                                style="text-decoration: underline;">+91 80599 96663</a>
-                        </div>
+                    <div class="contact-links">
+                        <a href="mailto:dhruv@zetesislabs.com">dhruv@zetesislabs.com</a>
+                        <a href="mailto:dhruvgupta@iisc.ac.in">dhruvgupta@iisc.ac.in</a>
+                        <a href="tel:+918059996663">+91 80599 96663</a>
                     </div>
                 </section>
 
                 <!-- Footer -->
                 <footer>
-                    <div class="flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div class="flex gap-6 text-sm">
-                            <a href="mailto:dhruv@zetesislabs.com">Contact</a>
-                            <a href="https://linkedin.com/in/dhruv-gupta-iir" target="_blank"
-                                rel="noopener noreferrer">LinkedIn</a>
-                            <a href="https://github.com/Zetetic-Dhruv" target="_blank"
-                                rel="noopener noreferrer">GitHub</a>
-                            <a href="public/dhruv_gupta_resume_v7.pdf">CV</a>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <img src="public/images/logos/Zetesis_logo.png" alt="Zetesis"
-                                style="height: 20px; width: auto; opacity: 0.6;">
-                            <div class="text-muted text-xs">&copy; 2025&ndash;2026 Zetesis Labs.</div>
-                        </div>
+                    <nav class="footer-links" aria-label="Footer">
+                        <a href="mailto:dhruv@zetesislabs.com">Contact</a>
+                        <a href="https://linkedin.com/in/dhruv-gupta-iir" target="_blank"
+                            rel="noopener noreferrer">LinkedIn</a>
+                        <a href="https://github.com/Zetetic-Dhruv" target="_blank"
+                            rel="noopener noreferrer">GitHub</a>
+                        <a href="public/dhruv_gupta_resume_v7.pdf">CV</a>
+                    </nav>
+                    <div class="footer-mark">
+                        <img src="public/images/logos/Zetesis_logo.png" alt="Zetesis">
+                        <span>&copy; 2025&ndash;2026 Zetesis Labs.</span>
                     </div>
                 </footer>
             </main>
