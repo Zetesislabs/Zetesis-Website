@@ -61,7 +61,7 @@
     <link rel="stylesheet" href="output.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 
     <!-- Schema.org Person: structured data for search engines and LLM crawlers.
          TODO: when ORCID / Google Scholar / X-Twitter / arXiv author URLs exist,
@@ -2343,6 +2343,397 @@
 
         .skip-link:focus {
             background: var(--color-foreground);
+        }
+
+        /* ============================================================
+           Academic monograph typography. Overrides the display type
+           above: one Garamond book face for text and headings, modest
+           heading sizes, small capitals for labels, italic subheads,
+           old-style figures in running text, hairline rules and a
+           book-length measure. Code stays in IBM Plex Mono.
+           ============================================================ */
+        :root {
+            --font-book: 'EB Garamond', Garamond, 'Times New Roman', serif;
+            --font-sans: var(--font-book);
+            --font-serif: var(--font-book);
+        }
+
+        body {
+            font-family: var(--font-book);
+            font-size: 20px;
+            line-height: 1.55;
+            font-kerning: normal;
+            font-variant-ligatures: common-ligatures;
+            font-variant-numeric: oldstyle-nums proportional-nums;
+        }
+
+        code {
+            font-size: 0.8em;
+        }
+
+        /* Header */
+        .container > nav .site-brand span {
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            font-variant-caps: all-small-caps;
+        }
+
+        .container > nav .site-links {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        /* Title block */
+        #hero .hero-rule {
+            border-top: 1px solid var(--color-foreground);
+            padding-top: 20px;
+        }
+
+        #hero h1 {
+            font-weight: 500;
+            font-size: clamp(32px, 3.2vw, 44px) !important;
+            line-height: 1.15;
+            letter-spacing: 0.005em;
+        }
+
+        #hero .hero-cols {
+            margin-top: 22px;
+            padding-top: 24px;
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        #hero .hero-roles {
+            font-size: 18px;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        #hero .hero-place {
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        #hero .hero-photo figcaption {
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        #hero .hero-lede {
+            margin-bottom: 22px;
+            font-size: clamp(20px, 1.6vw, 23px);
+            line-height: 1.5;
+            letter-spacing: 0;
+        }
+
+        #hero .hero-lede strong {
+            font-weight: 600;
+        }
+
+        .deepdive p,
+        #content > section > p {
+            text-align: justify;
+            hyphens: auto;
+        }
+
+        /* Narrow columns justify badly on screen: set them ragged right. */
+        #hero .hero-body p,
+        .cred-grid dd,
+        .client-row .client-desc {
+            text-align: left;
+            hyphens: manual;
+        }
+
+        #hero .hero-contact {
+            border-top: 1px solid var(--color-hairline);
+            font-size: 17px;
+            font-weight: 400;
+        }
+
+        /* Contents column */
+        #toc {
+            font-weight: 400;
+            font-size: 17px;
+        }
+
+        #toc .toc-group {
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        #toc .toc-group-label {
+            font-size: 17px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: none;
+            font-variant-caps: all-small-caps;
+        }
+
+        #toc a {
+            font-size: 17px;
+            padding: 3px 0;
+        }
+
+        #toc a.sub {
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        /* Measure and sections */
+        #content {
+            max-width: 720px;
+        }
+
+        .section-rule {
+            display: none;
+        }
+
+        #content > section {
+            padding-top: 16px;
+            border-top: 1px solid var(--color-foreground);
+            margin-top: clamp(64px, 7vw, 96px);
+        }
+
+        #content > section:first-of-type {
+            margin-top: 0;
+        }
+
+        #content > section > h2 {
+            margin: 0 0 20px;
+            font-weight: 500;
+            font-size: clamp(26px, 2.2vw, 30px) !important;
+            line-height: 1.2;
+            letter-spacing: 0;
+        }
+
+        #content > section > p.text-muted,
+        #content > section > p.mb-6 {
+            margin-bottom: 22px;
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        #content > section > h3,
+        #content h3.subhead {
+            margin: 48px 0 4px;
+            padding-top: 0;
+            border-top: 0;
+            font-weight: 400;
+            font-style: italic;
+            font-size: 23px !important;
+            line-height: 1.3;
+            letter-spacing: 0;
+        }
+
+        #content > section > h3 .text-muted {
+            font-style: italic;
+        }
+
+        /* Definition rows */
+        .cred-grid {
+            gap: 12px 28px;
+        }
+
+        .cred-grid dt {
+            padding-top: 12px;
+            border-top: 1px solid var(--color-hairline);
+            font-weight: 500;
+            font-size: 20px;
+            line-height: 1.35;
+            letter-spacing: 0.05em;
+            font-variant-caps: all-small-caps;
+        }
+
+        .cred-grid dd {
+            padding-top: 10px;
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        @media (max-width: 700px) {
+            .cred-grid dd {
+                border-top: 0;
+            }
+        }
+
+        /* Articles */
+        .deepdive,
+        .deepdive.compact {
+            margin-top: 36px;
+        }
+
+        .deepdive h4,
+        .deepdive.compact h4 {
+            margin: 0 0 4px;
+            font-weight: 600;
+            font-size: 21px;
+            line-height: 1.3;
+            letter-spacing: 0;
+        }
+
+        .deepdive .subtitle,
+        .deepdive.compact .subtitle {
+            margin-bottom: 12px;
+            font-size: 17px;
+            text-align: left;
+        }
+
+        .deepdive ul {
+            font-size: 19px !important;
+            line-height: 1.55 !important;
+        }
+
+        .sd-tag {
+            margin-left: 6px;
+            padding: 0;
+            border: 0;
+            font-size: 0.78em;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            font-variant-caps: all-small-caps;
+            color: var(--color-muted);
+            vertical-align: baseline;
+        }
+
+        .metric-grid {
+            border-top: 1px solid var(--color-hairline);
+            border-bottom: 1px solid var(--color-hairline);
+        }
+
+        .metric-grid .m .n {
+            font-weight: 500;
+            font-size: 25px;
+            letter-spacing: 0;
+            font-variant-numeric: lining-nums;
+        }
+
+        .metric-grid .m .l {
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* Captions and figures */
+        .card-photos figcaption,
+        .paper-figure figcaption,
+        .paper-figure-wide figcaption {
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        .paper-figure figcaption strong {
+            font-style: normal;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            font-variant-caps: all-small-caps;
+        }
+
+        .lean-code-caption {
+            font-size: 16px;
+        }
+
+        .math-display .math-label {
+            font-size: 16px;
+        }
+
+        /* ARCNet client rows */
+        .client-row {
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        .client-row .client-title {
+            font-weight: 600;
+            font-size: 19px;
+            letter-spacing: 0;
+        }
+
+        .client-row .client-tagline {
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        /* More Projects */
+        .more-details {
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        .more-details > summary {
+            font-weight: 500;
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        .mp-group,
+        .mp-group:first-child {
+            margin: 40px 0 -16px;
+            font-weight: 500;
+            font-size: 18px;
+            letter-spacing: 0.08em;
+            text-transform: none;
+            font-variant-caps: all-small-caps;
+        }
+
+        /* Open Source */
+        #gh-stats {
+            font-size: 17px;
+        }
+
+        .oss-table {
+            font-size: 18px;
+            font-variant-numeric: lining-nums;
+        }
+
+        .oss-table th,
+        .oss-table td {
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        .oss-table tbody tr:last-child th,
+        .oss-table tbody tr:last-child td {
+            border-bottom: 1px solid var(--color-hairline);
+        }
+
+        .oss-table thead th {
+            font-weight: 500;
+            font-size: 17px;
+            letter-spacing: 0.08em;
+            text-transform: none;
+            font-variant-caps: all-small-caps;
+        }
+
+        .oss-table tbody th {
+            font-weight: 600;
+            font-size: 19px;
+            letter-spacing: 0;
+        }
+
+        .oss-table tbody th span {
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        .oss-table td.oss-status {
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .oss-table tr {
+                border-top: 1px solid var(--color-hairline);
+            }
+
+            .oss-table tbody tr:last-child {
+                border-bottom: 1px solid var(--color-hairline);
+            }
+        }
+
+        /* Contact and footer */
+        .contact-links {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        #content > footer {
+            border-top: 1px solid var(--color-foreground);
+            font-size: 17px;
+            font-weight: 400;
         }
     </style>
 </head>
