@@ -308,7 +308,7 @@ async function isAdmin(request, env) {
 
 async function adminSummary(env) {
   const db = env.STUDIO_DB;
-  const { results: forms } = await db.prepare('SELECT form, COUNT(*) AS n FROM form_responses GROUP BY form').all();
+  const { results: forms } = await db.prepare('SELECT form, COUNT(DISTINCT participant_id) AS n FROM form_responses GROUP BY form').all();
   const people = await db.prepare('SELECT COUNT(*) AS n FROM chat_participants').first();
   const msgs = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(cost_micros), 0) AS cost FROM chat_messages").first();
   const dayStart = new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z';
@@ -325,24 +325,32 @@ async function adminSummary(env) {
   });
 }
 
+// Newest first. A student may submit a form more than once; "latest" marks the submission
+// that counts (the form page tells students their latest answers are the ones used).
 async function formRows(env, slug) {
   const { results } = await env.STUDIO_DB.prepare(
-    'SELECT id, name, uni, payload_json, created_at FROM form_responses WHERE form = ? ORDER BY created_at DESC LIMIT 2000',
+    'SELECT id, participant_id, name, uni, payload_json, created_at FROM form_responses WHERE form = ? ORDER BY created_at DESC LIMIT 5000',
   ).bind(slug).all();
-  return (results || []).map((r) => ({ id: r.id, name: r.name, uni: r.uni, createdAt: r.created_at, answers: safeParse(r.payload_json) }));
+  const seen = new Set();
+  return (results || []).map((r) => {
+    const latest = !seen.has(r.participant_id);
+    seen.add(r.participant_id);
+    return { id: r.id, name: r.name, uni: r.uni, createdAt: r.created_at, latest, answers: safeParse(r.payload_json) };
+  });
 }
 
 async function adminFormJson(env, slug) {
   if (!FORMS[slug]) return json({ error: 'Unknown form.' }, 404);
-  return json({ form: FORMS[slug], responses: await formRows(env, slug) });
+  const rows = await formRows(env, slug);
+  return json({ form: FORMS[slug], responses: rows.filter((r) => r.latest), submissions: rows.length });
 }
 
 async function adminFormCsv(env, slug) {
   const form = FORMS[slug];
   if (!form) return json({ error: 'Unknown form.' }, 404);
   const rows = await formRows(env, slug);
-  const header = ['submitted_at_utc', 'name', 'uni_or_email', ...form.fields.map((f) => f.name)];
-  const lines = [header, ...rows.map((r) => [r.createdAt, r.name, r.uni, ...form.fields.map((f) => r.answers[f.name])])]
+  const header = ['submitted_at_utc', 'latest', 'name', 'uni_or_email', ...form.fields.map((f) => f.name)];
+  const lines = [header, ...rows.map((r) => [r.createdAt, r.latest, r.name, r.uni, ...form.fields.map((f) => r.answers[f.name])])]
     .map((cells) => cells.map(csvCell).join(','));
   return new Response('﻿' + lines.join('\r\n') + '\r\n', {
     headers: {

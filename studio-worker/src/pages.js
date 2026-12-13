@@ -527,7 +527,8 @@ const ADMIN_JS = String.raw`
       apiCall('GET', '/api/admin/forms/' + slug).then(function (r) {
         if (!r.ok) return;
         var rows = r.data.responses || [];
-        count.textContent = rows.length + ' responses';
+        var total = r.data.submissions || rows.length;
+        count.textContent = rows.length + (rows.length === 1 ? ' person' : ' people') + (total > rows.length ? " (showing each person's latest; " + total + ' submissions in all)' : '');
         list.innerHTML = '';
         if (!rows.length) list.appendChild(el('p', 'muted', 'No responses yet.'));
         rows.forEach(function (row) {
