@@ -73,6 +73,10 @@ Dhruv Gupta (b. 31 December 2002, Bengaluru, India). Principal Investigator at Z
 
 - **Guest lecturer, Columbia University SPS, *Mastering Consulting***, with Gopika Kannan, in a course hosted by Sam Liu and Ashish Midha. Ongoing since Summer 2026: five lectures every semester. The lectures explore how to engineer questions; a barebones web platform built for the course guides users step by step through designing non-trivial questions. The class objective was to help Bethany House, a non-profit that provides housing and food to homeless people, decide how to use its $3M fund, where any decision needs the unanimous approval of its board, so as to help more people while minimizing wasted cost. Over the 143 runs recorded on the platform, some students reached very non-trivial ideas and results. Sam Liu, Gopika Kannan and Dhruv Gupta are developing these ideas into an economics study. Columbia University Technology Management [post](https://lnkd.in/p/dKpgpeQk).
 
+## Talks
+
+- NYC Lean, NYU Courant (Warren Weaver Hall), New York, 18 October 2026: *Formal Learning Theory in Lean 4* ([NYC Lean calendar](https://lean.nyc/calendar)).
+
 ## Awards
 
 iGEM 2022 Gold Medal (Paris), Best Climate-Crisis nomination · KVPY Fellow (AIR 50) · JEE Main 99.94th percentile · Abhiprajna (AIR 1) · All-India Subject Topper (Biology).
