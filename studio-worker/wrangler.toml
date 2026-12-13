@@ -1,43 +1,45 @@
-# Cloudflare Worker for Decision Engineering Platform.
+# Zetesis platform: a plain chat interface (OpenAI behind a system prompt) and class forms.
+# It replaces the Decision Engineering studio on the same Worker, so the Worker's existing
+# secrets and its D1 database carry over. The studio's code is archived in legacy/ and its
+# D1 tables are left untouched (migration 0007 only adds new tables).
 #
-# Deploy flow:
-#   cd studio-worker
-#   npx wrangler d1 create zetesis_decision_manifold_studio
-#   # paste the returned database_id below
+# Deploy:
+#   npx wrangler d1 export zetesis_decision_manifold_studio --remote --output <backup.sql>
 #   npx wrangler d1 migrations apply zetesis_decision_manifold_studio --remote
-#   npx wrangler secret put OPENAI_API_KEY
+#   npx wrangler secret put PLATFORM_CLASS_CODE    # the code students type to join
+#   npx wrangler secret put PLATFORM_ADMIN_KEY     # the key for /admin
 #   npx wrangler deploy
-#
-# The Worker owns account auth, class-code registration, D1 persistence,
-# OpenAI calls, and report artifacts.
+# OPENAI_API_KEY is already a secret on this Worker.
 
 name = "zetesislabs-decision-manifold-studio"
-main = "src/studio.js"
+main = "src/platform.js"
 compatibility_date = "2026-01-01"
 account_id = "75a11ac71fbcc3ddc793675245c3d95b"
 workers_dev = false
 
 [vars]
-OPENAI_MODEL = "gpt-5.4-mini"
-OPENAI_HIGH_QUALITY_MODEL = "gpt-5.5"
-OPENAI_HIGH_QUALITY_REASONING_EFFORT = "low"
-# Set to "fixture" for localhost/offline testing where deterministic,
-# source-grounded behavior substitutes for the external LLM API.
+PLATFORM_ORIGIN = "https://platform.zetesislabs.com"
+CHAT_MODEL = "gpt-5.5"
+CHAT_REASONING_EFFORT = "low"
+CHAT_FALLBACK_MODEL = "gpt-5.4-mini"
+CHAT_MAX_OUTPUT_TOKENS = "3000"
+CHAT_INPUT_USD_PER_MILLION_TOKENS = "5.00"
+CHAT_OUTPUT_USD_PER_MILLION_TOKENS = "30.00"
+PARTICIPANT_BUDGET_USD = "3"
+DAILY_BUDGET_USD = "60"
+# Set to "fixture" for offline local testing: canned replies, no model calls.
 AGENT_API_MODE = "openai"
-DEFAULT_CLASS_ID = "class_bethany_house_2026"
-DEFAULT_ENGAGEMENT_ID = "eng_bethany_house_2026"
-STUDENT_USAGE_LIMIT_MICROS = "10000000"
-ESTIMATED_CALL_COST_MICROS = "50000"
-MODEL_INPUT_USD_PER_MILLION_TOKENS = "0.75"
-MODEL_OUTPUT_USD_PER_MILLION_TOKENS = "4.50"
-HIGH_QUALITY_MODEL_INPUT_USD_PER_MILLION_TOKENS = "5.00"
-HIGH_QUALITY_MODEL_OUTPUT_USD_PER_MILLION_TOKENS = "30.00"
-HIGH_QUALITY_ESTIMATED_CALL_COST_MICROS = "150000"
 
 [[d1_databases]]
 binding = "STUDIO_DB"
 database_name = "zetesis_decision_manifold_studio"
 database_id = "f2a11649-1aa6-4656-81f4-bde7d1b45d91"
+
+# platform.zetesislabs.com serves the new app. The old studio's routes on the main site and
+# the instructor host stay bound so they can redirect to it.
+[[routes]]
+pattern = "platform.zetesislabs.com/*"
+zone_id = "e18a1fe40e3f82d744a62612ebf3f0f2"
 
 [[routes]]
 pattern = "zetesislabs.com/studio*"
@@ -49,10 +51,6 @@ zone_id = "e18a1fe40e3f82d744a62612ebf3f0f2"
 
 [[routes]]
 pattern = "zetesislabs.com/api/studio*"
-zone_id = "e18a1fe40e3f82d744a62612ebf3f0f2"
-
-[[routes]]
-pattern = "platform.zetesislabs.com/*"
 zone_id = "e18a1fe40e3f82d744a62612ebf3f0f2"
 
 [[routes]]
