@@ -371,7 +371,8 @@ If citing, prefer these forms:
 NeurIPS 2026, five accepted contributions across four workshops:
 
 - *The Fundamental Theorem of Statistical Learning in Three Weeks*:
-  AutoMLR workshop, oral, Sydney.
+  AutoMLR workshop, oral, Sydney. Slides:
+  https://zetesislabs.com/public/talks/fundamental-theorem-three-weeks-neurips-2026.pdf
 - *Human–AI Collaboration in Mathematics: A Practical Account*:
   MATH-AI workshop, poster, Atlanta.
 - *Anytime-Anywhere-Valid PAC-Bayes: Certifying Improvement Under

@@ -63,7 +63,7 @@ Dhruv Gupta (b. 31 December 2002, Bengaluru, India). Principal Investigator at Z
 ## Peer-reviewed venues (2026)
 
 - **NeurIPS 2026**, five accepted contributions across four workshops:
-  - *The Fundamental Theorem of Statistical Learning in Three Weeks*: AutoMLR workshop, **oral**, Sydney.
+  - *The Fundamental Theorem of Statistical Learning in Three Weeks*: AutoMLR workshop, **oral**, Sydney. [Slides (PDF)](https://zetesislabs.com/public/talks/fundamental-theorem-three-weeks-neurips-2026.pdf).
   - *Human–AI Collaboration in Mathematics: A Practical Account*: MATH-AI workshop, poster, Atlanta.
   - *Anytime-Anywhere-Valid PAC-Bayes: Certifying Improvement Under Continual Self-Modification*: CL4FMAgents workshop, workshop paper, Sydney.
   - *Anytime-Anywhere-Valid PAC-Bayes: Certifying Post-Training Improvement of a Robot World Model*: RoboPAD workshop, poster, Paris (Sorbonne Room 106).
