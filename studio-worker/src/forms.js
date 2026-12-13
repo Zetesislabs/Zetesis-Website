@@ -1,5 +1,6 @@
-// Class forms. Each form is served at /<slug> and stored in form_responses.
-// Edit labels and fields here; the pages, validation and admin view follow.
+// Class forms. Students reach them from the Responses button in the chat (/responses) while
+// a form is open (form_access, set from /admin). Responses are stored per email in
+// form_responses. Edit labels and fields here; the pages, validation and admin view follow.
 
 export const FORMS = {
   'test-1': {
@@ -35,11 +36,10 @@ export const FORMS = {
   'focus-group': {
     slug: 'focus-group',
     title: 'Focus group sign-up',
-    intro: 'Leave your email if you would like to join the focus group.',
+    intro: 'Sign up if you would like to join the focus group. We will contact you at the email you joined with.',
     fields: [
-      { name: 'email', label: 'Email', type: 'email', required: true },
+      { name: 'consent', label: 'I would like to join the focus group and agree to be contacted about it.', type: 'checkbox', required: true },
       { name: 'note', label: 'Anything we should know (optional)', type: 'textarea', rows: 4 },
-      { name: 'consent', label: 'I agree to be contacted about the focus group.', type: 'checkbox', required: true },
     ],
   },
 };

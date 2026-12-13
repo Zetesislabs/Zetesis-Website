@@ -2,11 +2,16 @@
 // All structure lives in the system prompt (src/system-prompt.js, editable from /admin).
 // Replaces the Decision Engineering studio, whose code is archived in ../legacy and whose
 // D1 tables are left untouched.
+//
+// Students join once with their name, email and the class code. Everything they do is tied
+// to that email: their chats, and one response per form (each submission is also kept as a
+// revision). Students see a form only while it is open; opening and closing times live in
+// form_access and are set from /admin.
 
 import { FORMS, FORM_ORDER, validateForm } from './forms.js';
 import { streamChatCompletion } from './openai.js';
 import { DEFAULT_SYSTEM_PROMPT } from './system-prompt.js';
-import { chatPage, formPage, adminPage, notFoundPage } from './pages.js';
+import { chatPage, responsesPage, adminPage, notFoundPage } from './pages.js';
 
 const SESSION_COOKIE = 'zl_session';
 const ADMIN_COOKIE = 'zl_admin';
@@ -49,8 +54,10 @@ async function route(request, env, ctx) {
   if (method === 'GET' && path === '/instructor') return Response.redirect(`${origin}/admin`, 302);
 
   if (method === 'GET' && path === '/') return page(chatPage());
+  if (method === 'GET' && (path === '/responses' || /^\/responses\/[a-z0-9-]+$/.test(path))) return page(responsesPage());
+  // Older direct form links (/test-1 and so on) go to the same form under /responses.
+  if (method === 'GET' && FORMS[path.slice(1)]) return Response.redirect(`${url.origin}/responses/${path.slice(1)}`, 302);
   if (method === 'GET' && path === '/admin') return page(adminPage(FORM_ORDER.map((slug) => FORMS[slug])));
-  if (method === 'GET' && FORMS[path.slice(1)]) return page(formPage(FORMS[path.slice(1)]));
   if (method === 'GET' && path === '/healthz') return json({ ok: true });
 
   if (path.startsWith('/api/')) {
@@ -65,22 +72,41 @@ async function api(request, env, ctx, path, method) {
   if (method === 'POST' && path === '/api/leave') return leave(request, env);
   if (method === 'GET' && path === '/api/me') {
     const me = await participantFor(request, env);
-    return me ? json({ name: me.name, uni: me.uni }) : json({ error: 'Not signed in.' }, 401);
+    return me ? json({ name: me.name, email: me.email }) : json({ error: 'Not signed in.' }, 401);
   }
   if (method === 'GET' && path === '/api/conversations') return withParticipant(request, env, (me) => listConversations(env, me));
   const conversation = path.match(/^\/api\/conversations\/([A-Za-z0-9-]{8,64})$/);
   if (method === 'GET' && conversation) return withParticipant(request, env, (me) => getConversation(env, me, conversation[1]));
   if (method === 'POST' && path === '/api/chat') return withParticipant(request, env, (me) => chat(request, env, ctx, me));
+
+  // Forms. GET /api/forms lists the forms open now, with the student's status on each.
+  // GET /api/forms/:slug returns one open form with the student's saved answers.
+  // POST /api/forms/:slug creates (201) or updates (200) the student's response.
+  if (path === '/api/forms') {
+    if (method === 'GET') return withParticipant(request, env, (me) => listOpenForms(env, me));
+    return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+  }
   const form = path.match(/^\/api\/forms\/([a-z0-9-]+)$/);
-  if (method === 'POST' && form) return withParticipant(request, env, (me) => submitForm(request, env, me, form[1]));
+  if (form) {
+    if (method === 'GET') return withParticipant(request, env, (me) => getForm(env, me, form[1]));
+    if (method === 'POST') return withParticipant(request, env, (me) => submitForm(request, env, me, form[1]));
+    return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET, POST' });
+  }
 
   if (method === 'POST' && path === '/api/admin/login') return adminLogin(request, env);
   if (method === 'POST' && path === '/api/admin/logout') return json({ ok: true }, 200, { 'Set-Cookie': clearCookie(ADMIN_COOKIE, 'Strict') });
   if (path.startsWith('/api/admin/')) {
     if (!(await isAdmin(request, env))) return json({ error: 'Admin sign-in required.' }, 401);
     if (method === 'GET' && path === '/api/admin/summary') return adminSummary(env);
-    const formMatch = path.match(/^\/api\/admin\/forms\/([a-z0-9-]+?)(\.csv)?$/);
-    if (method === 'GET' && formMatch) return formMatch[2] ? adminFormCsv(env, formMatch[1]) : adminFormJson(env, formMatch[1]);
+    if (method === 'GET' && path === '/api/admin/access') return adminGetAccess(env);
+    const access = path.match(/^\/api\/admin\/access\/([a-z0-9-]+)$/);
+    if (method === 'PUT' && access) return adminSetAccess(request, env, access[1]);
+    const formMatch = path.match(/^\/api\/admin\/forms\/([a-z0-9-]+?)(\.csv|\/revisions\.csv)?$/);
+    if (method === 'GET' && formMatch) {
+      if (formMatch[2] === '.csv') return adminFormCsv(env, formMatch[1]);
+      if (formMatch[2] === '/revisions.csv') return adminRevisionsCsv(env, formMatch[1]);
+      return adminFormJson(env, formMatch[1]);
+    }
     if (method === 'GET' && path === '/api/admin/participants') return adminParticipants(env);
     const participant = path.match(/^\/api\/admin\/participants\/([A-Za-z0-9-]{8,64})$/);
     if (method === 'GET' && participant) return adminParticipantChats(env, participant[1]);
@@ -96,23 +122,26 @@ async function api(request, env, ctx, path, method) {
 async function join(request, env) {
   const body = await readJson(request);
   const name = clean(body.name, 80);
-  const uni = clean(body.uni, 120);
+  const email = normalizeEmail(body.email);
   const code = String(body.code || '').trim();
   if (!name) return json({ error: 'Please enter your name.' }, 400);
-  if (!uni) return json({ error: 'Please enter your UNI or email.' }, 400);
+  if (!email) return json({ error: 'Please enter a valid email address.' }, 400);
   const expected = String(env.PLATFORM_CLASS_CODE || '').trim();
   if (!expected) return json({ error: 'The class code has not been set up yet. Please tell your instructor.' }, 503);
   if (!(await safeEqual(code.toLowerCase(), expected.toLowerCase()))) return json({ error: 'That class code is not right.' }, 403);
 
+  const db = env.STUDIO_DB;
   const now = isoNow();
-  const id = crypto.randomUUID();
+  // Joining again with the same email signs in to the same participant (latest name wins).
+  const person = await db.prepare(
+    'INSERT INTO chat_participants (id, email, name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?) '
+    + 'ON CONFLICT(email) DO UPDATE SET name = excluded.name, last_seen_at = excluded.last_seen_at RETURNING id',
+  ).bind(crypto.randomUUID(), email, name, now, now).first();
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString();
-  await env.STUDIO_DB.batch([
-    env.STUDIO_DB.prepare('INSERT INTO chat_participants (id, name, uni, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)').bind(id, name, uni, now, now),
-    env.STUDIO_DB.prepare('INSERT INTO chat_sessions (token_hash, participant_id, created_at, expires_at) VALUES (?, ?, ?, ?)').bind(await sha256(token), id, now, expires),
-  ]);
-  return json({ name, uni }, 200, { 'Set-Cookie': setCookie(SESSION_COOKIE, token, SESSION_DAYS * 86400, 'Lax') });
+  await db.prepare('INSERT INTO chat_sessions (token_hash, participant_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(await sha256(token), person.id, now, expires).run();
+  return json({ name, email }, 200, { 'Set-Cookie': setCookie(SESSION_COOKIE, token, SESSION_DAYS * 86400, 'Lax') });
 }
 
 async function leave(request, env) {
@@ -125,13 +154,13 @@ async function participantFor(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || token.length > 200) return null;
   return env.STUDIO_DB.prepare(
-    'SELECT p.id, p.name, p.uni FROM chat_sessions s JOIN chat_participants p ON p.id = s.participant_id WHERE s.token_hash = ? AND s.expires_at > ?',
+    'SELECT p.id, p.name, p.email FROM chat_sessions s JOIN chat_participants p ON p.id = s.participant_id WHERE s.token_hash = ? AND s.expires_at > ?',
   ).bind(await sha256(token), isoNow()).first();
 }
 
 async function withParticipant(request, env, handler) {
   const me = await participantFor(request, env);
-  if (!me) return json({ error: 'Please sign in with your name and the class code.' }, 401);
+  if (!me) return json({ error: 'Please sign in with your name, email and the class code.' }, 401);
   return handler(me);
 }
 
@@ -272,24 +301,106 @@ function costMicros(env, inputTokens, outputTokens) {
   return Math.round(inputTokens * inPrice + outputTokens * outPrice);
 }
 
-// ------------------------------------------------------------------ forms
+// ------------------------------------------------------------------ forms and access
+
+async function accessRows(env) {
+  const { results } = await env.STUDIO_DB.prepare('SELECT form, opens_at, closes_at FROM form_access').all();
+  const rows = {};
+  for (const row of results || []) rows[row.form] = row;
+  return rows;
+}
+
+// A form is open while opens_at <= now and (closes_at is empty or now < closes_at).
+function accessState(row, now) {
+  const opensAt = (row && row.opens_at) || null;
+  const closesAt = (row && row.closes_at) || null;
+  return { open: Boolean(opensAt && opensAt <= now && (!closesAt || now < closesAt)), opensAt, closesAt };
+}
+
+async function formAccess(env, slug) {
+  const row = await env.STUDIO_DB.prepare('SELECT opens_at, closes_at FROM form_access WHERE form = ?').bind(slug).first();
+  const now = isoNow();
+  return { now, ...accessState(row, now) };
+}
+
+function closedMessage(state) {
+  if (state.opensAt && state.now < state.opensAt) return 'This form is not open yet.';
+  if (state.closesAt && state.now >= state.closesAt) return 'This form has closed.';
+  return 'This form is not open right now.';
+}
+
+function responseOut(row) {
+  return { answers: safeParse(row.answers_json), revision: row.revision, firstSubmittedAt: row.first_submitted_at, updatedAt: row.updated_at };
+}
+
+async function listOpenForms(env, me) {
+  const now = isoNow();
+  const access = await accessRows(env);
+  const open = FORM_ORDER.filter((slug) => accessState(access[slug], now).open);
+  const mine = {};
+  if (open.length) {
+    const { results } = await env.STUDIO_DB.prepare('SELECT form, revision, first_submitted_at, updated_at FROM form_responses WHERE email = ?')
+      .bind(me.email).all();
+    for (const row of results || []) mine[row.form] = row;
+  }
+  return json({
+    now,
+    forms: open.map((slug) => {
+      const saved = mine[slug];
+      return {
+        slug,
+        title: FORMS[slug].title,
+        intro: FORMS[slug].intro,
+        closesAt: accessState(access[slug], now).closesAt,
+        response: saved ? { revision: saved.revision, firstSubmittedAt: saved.first_submitted_at, updatedAt: saved.updated_at } : null,
+      };
+    }),
+  });
+}
+
+async function getForm(env, me, slug) {
+  const form = FORMS[slug];
+  if (!form) return json({ error: 'Unknown form.' }, 404);
+  const state = await formAccess(env, slug);
+  if (!state.open) return json({ error: closedMessage(state) }, 403);
+  const row = await env.STUDIO_DB.prepare('SELECT answers_json, revision, first_submitted_at, updated_at FROM form_responses WHERE form = ? AND email = ?')
+    .bind(slug, me.email).first();
+  return json({ form, closesAt: state.closesAt, response: row ? responseOut(row) : null });
+}
 
 async function submitForm(request, env, me, slug) {
   const form = FORMS[slug];
   if (!form) return json({ error: 'Unknown form.' }, 404);
+  const state = await formAccess(env, slug);
+  if (!state.open) return json({ error: closedMessage(state) }, 403);
   const checked = validateForm(form, await readJson(request));
   if (!checked.ok) return json({ error: checked.error }, 400);
+
+  const db = env.STUDIO_DB;
   const at = isoNow();
-  await env.STUDIO_DB.prepare('INSERT INTO form_responses (id, form, participant_id, name, uni, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), slug, me.id, me.name, me.uni, JSON.stringify(checked.payload), at).run();
-  return json({ ok: true, savedAt: at });
+  const results = await db.batch([
+    db.prepare(
+      'INSERT INTO form_responses (form, email, participant_id, name, answers_json, revision, first_submitted_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?) '
+      + 'ON CONFLICT(form, email) DO UPDATE SET participant_id = excluded.participant_id, name = excluded.name, answers_json = excluded.answers_json, '
+      + 'revision = form_responses.revision + 1, updated_at = excluded.updated_at',
+    ).bind(slug, me.email, me.id, me.name, JSON.stringify(checked.payload), at, at),
+    db.prepare(
+      'INSERT INTO form_response_revisions (id, form, email, participant_id, name, revision, answers_json, created_at) '
+      + 'SELECT ?, form, email, participant_id, name, revision, answers_json, updated_at FROM form_responses WHERE form = ? AND email = ?',
+    ).bind(crypto.randomUUID(), slug, me.email),
+    db.prepare('SELECT answers_json, revision, first_submitted_at, updated_at FROM form_responses WHERE form = ? AND email = ?').bind(slug, me.email),
+    db.prepare('UPDATE chat_participants SET last_seen_at = ? WHERE id = ?').bind(at, me.id),
+  ]);
+  const row = results[2] && results[2].results && results[2].results[0];
+  if (!row) return json({ error: 'Could not save. Please try again.' }, 500);
+  return json({ ok: true, response: responseOut(row) }, row.revision === 1 ? 201 : 200);
 }
 
 // ------------------------------------------------------------------ admin
 
 async function adminLogin(request, env) {
   const body = await readJson(request);
-  const expected = String(env.PLATFORM_ADMIN_KEY || '');
+  const expected = String(env.PLATFORM_ADMIN_KEY || '').trim();
   if (!expected) return json({ error: 'The admin key has not been set up.' }, 503);
   if (!(await safeEqual(String(body.key || '').trim(), expected))) return json({ error: 'That key is not right.' }, 403);
   const exp = Date.now() + ADMIN_HOURS * 3600e3;
@@ -298,7 +409,7 @@ async function adminLogin(request, env) {
 }
 
 async function isAdmin(request, env) {
-  const expected = String(env.PLATFORM_ADMIN_KEY || '');
+  const expected = String(env.PLATFORM_ADMIN_KEY || '').trim();
   const value = readCookie(request, ADMIN_COOKIE);
   if (!expected || !value) return false;
   const [exp, mac] = value.split('.');
@@ -308,15 +419,18 @@ async function isAdmin(request, env) {
 
 async function adminSummary(env) {
   const db = env.STUDIO_DB;
-  const { results: forms } = await db.prepare('SELECT form, COUNT(DISTINCT participant_id) AS n FROM form_responses GROUP BY form').all();
+  const now = isoNow();
+  const { results: forms } = await db.prepare('SELECT form, COUNT(*) AS n FROM form_responses GROUP BY form').all();
   const people = await db.prepare('SELECT COUNT(*) AS n FROM chat_participants').first();
-  const msgs = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(cost_micros), 0) AS cost FROM chat_messages").first();
-  const dayStart = new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z';
-  const today = await db.prepare('SELECT COALESCE(SUM(cost_micros), 0) AS cost FROM chat_messages WHERE created_at >= ?').bind(dayStart).first();
+  const msgs = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(cost_micros), 0) AS cost FROM chat_messages').first();
+  const today = await db.prepare('SELECT COALESCE(SUM(cost_micros), 0) AS cost FROM chat_messages WHERE created_at >= ?')
+    .bind(now.slice(0, 10) + 'T00:00:00.000Z').first();
+  const access = await accessRows(env);
   const counts = {};
   for (const row of forms || []) counts[row.form] = row.n;
   return json({
     forms: counts,
+    openForms: FORM_ORDER.filter((slug) => accessState(access[slug], now).open),
     participants: Number(people && people.n) || 0,
     messages: Number(msgs && msgs.n) || 0,
     costUsd: (Number(msgs && msgs.cost) || 0) / 1e6,
@@ -325,45 +439,88 @@ async function adminSummary(env) {
   });
 }
 
-// Newest first. A student may submit a form more than once; "latest" marks the submission
-// that counts (the form page tells students their latest answers are the ones used).
-async function formRows(env, slug) {
+async function adminGetAccess(env) {
+  const now = isoNow();
+  const access = await accessRows(env);
+  return json({ now, forms: FORM_ORDER.map((slug) => ({ slug, title: FORMS[slug].title, ...accessState(access[slug], now) })) });
+}
+
+// action "open": open now (keeps a closing time that is still ahead); "close": close now;
+// "set": opensAt and closesAt as given (ISO times, either may be empty).
+async function adminSetAccess(request, env, slug) {
+  if (!FORMS[slug]) return json({ error: 'Unknown form.' }, 404);
+  const body = await readJson(request);
+  const now = isoNow();
+  const current = accessState((await accessRows(env))[slug], now);
+  let opensAt = null;
+  let closesAt = null;
+  if (body.action === 'open') {
+    opensAt = now;
+    closesAt = current.closesAt && current.closesAt > now ? current.closesAt : null;
+  } else if (body.action === 'close') {
+    opensAt = current.opensAt && current.opensAt <= now ? current.opensAt : null;
+    closesAt = now;
+  } else if (body.action === 'set') {
+    opensAt = toIso(body.opensAt);
+    closesAt = toIso(body.closesAt);
+    if (body.opensAt && !opensAt) return json({ error: 'The opening time is not a valid date.' }, 400);
+    if (body.closesAt && !closesAt) return json({ error: 'The closing time is not a valid date.' }, 400);
+    if (opensAt && closesAt && closesAt <= opensAt) return json({ error: 'The closing time must be after the opening time.' }, 400);
+  } else {
+    return json({ error: 'Unknown action.' }, 400);
+  }
+  await env.STUDIO_DB.prepare(
+    'INSERT INTO form_access (form, opens_at, closes_at, updated_at) VALUES (?, ?, ?, ?) '
+    + 'ON CONFLICT(form) DO UPDATE SET opens_at = excluded.opens_at, closes_at = excluded.closes_at, updated_at = excluded.updated_at',
+  ).bind(slug, opensAt, closesAt, now).run();
+  return json({ ok: true, now, slug, ...accessState({ opens_at: opensAt, closes_at: closesAt }, now) });
+}
+
+async function currentResponses(env, slug) {
   const { results } = await env.STUDIO_DB.prepare(
-    'SELECT id, participant_id, name, uni, payload_json, created_at FROM form_responses WHERE form = ? ORDER BY created_at DESC LIMIT 5000',
+    'SELECT email, name, answers_json, revision, first_submitted_at, updated_at FROM form_responses WHERE form = ? ORDER BY updated_at DESC LIMIT 5000',
   ).bind(slug).all();
-  const seen = new Set();
-  return (results || []).map((r) => {
-    const latest = !seen.has(r.participant_id);
-    seen.add(r.participant_id);
-    return { id: r.id, name: r.name, uni: r.uni, createdAt: r.created_at, latest, answers: safeParse(r.payload_json) };
-  });
+  return (results || []).map((r) => ({
+    email: r.email, name: r.name, revision: r.revision, firstSubmittedAt: r.first_submitted_at, updatedAt: r.updated_at, answers: safeParse(r.answers_json),
+  }));
 }
 
 async function adminFormJson(env, slug) {
   if (!FORMS[slug]) return json({ error: 'Unknown form.' }, 404);
-  const rows = await formRows(env, slug);
-  return json({ form: FORMS[slug], responses: rows.filter((r) => r.latest), submissions: rows.length });
+  const state = await formAccess(env, slug);
+  return json({
+    form: FORMS[slug],
+    now: state.now,
+    access: { open: state.open, opensAt: state.opensAt, closesAt: state.closesAt },
+    responses: await currentResponses(env, slug),
+  });
 }
 
 async function adminFormCsv(env, slug) {
   const form = FORMS[slug];
   if (!form) return json({ error: 'Unknown form.' }, 404);
-  const rows = await formRows(env, slug);
-  const header = ['submitted_at_utc', 'latest', 'name', 'uni_or_email', ...form.fields.map((f) => f.name)];
-  const lines = [header, ...rows.map((r) => [r.createdAt, r.latest, r.name, r.uni, ...form.fields.map((f) => r.answers[f.name])])]
-    .map((cells) => cells.map(csvCell).join(','));
-  return new Response('﻿' + lines.join('\r\n') + '\r\n', {
-    headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${slug}-${new Date().toISOString().slice(0, 10)}.csv"`,
-      'Cache-Control': 'no-store',
-    },
+  const rows = await currentResponses(env, slug);
+  const header = ['email', 'name', 'first_submitted_utc', 'last_updated_utc', 'revisions', ...form.fields.map((f) => f.name)];
+  return csv(slug, [header, ...rows.map((r) => [r.email, r.name, r.firstSubmittedAt, r.updatedAt, r.revision, ...form.fields.map((f) => r.answers[f.name])])]);
+}
+
+async function adminRevisionsCsv(env, slug) {
+  const form = FORMS[slug];
+  if (!form) return json({ error: 'Unknown form.' }, 404);
+  const { results } = await env.STUDIO_DB.prepare(
+    'SELECT email, name, revision, answers_json, created_at FROM form_response_revisions WHERE form = ? ORDER BY email ASC, revision ASC LIMIT 20000',
+  ).bind(slug).all();
+  const header = ['email', 'name', 'revision', 'saved_at_utc', ...form.fields.map((f) => f.name)];
+  const rows = (results || []).map((r) => {
+    const answers = safeParse(r.answers_json);
+    return [r.email, r.name, r.revision, r.created_at, ...form.fields.map((f) => answers[f.name])];
   });
+  return csv(`${slug}-all-versions`, [header, ...rows]);
 }
 
 async function adminParticipants(env) {
   const { results } = await env.STUDIO_DB.prepare(`
-    SELECT p.id, p.name, p.uni, p.created_at, p.last_seen_at,
+    SELECT p.id, p.name, p.email, p.created_at, p.last_seen_at,
       (SELECT COUNT(*) FROM chat_conversations c WHERE c.participant_id = p.id) AS conversations,
       (SELECT COUNT(*) FROM chat_messages m WHERE m.participant_id = p.id AND m.role = 'user') AS user_messages,
       (SELECT COALESCE(SUM(cost_micros), 0) FROM chat_messages m WHERE m.participant_id = p.id) AS cost_micros
@@ -372,7 +529,7 @@ async function adminParticipants(env) {
 }
 
 async function adminParticipantChats(env, participantId) {
-  const person = await env.STUDIO_DB.prepare('SELECT id, name, uni FROM chat_participants WHERE id = ?').bind(participantId).first();
+  const person = await env.STUDIO_DB.prepare('SELECT id, name, email FROM chat_participants WHERE id = ?').bind(participantId).first();
   if (!person) return json({ error: 'Not found.' }, 404);
   const { results: conversations } = await env.STUDIO_DB.prepare(
     'SELECT id, title, created_at, updated_at FROM chat_conversations WHERE participant_id = ? ORDER BY created_at ASC',
@@ -385,7 +542,7 @@ async function adminParticipantChats(env, participantId) {
 
 async function adminChatsExport(env) {
   const db = env.STUDIO_DB;
-  const { results: people } = await db.prepare('SELECT id, name, uni, created_at, last_seen_at FROM chat_participants ORDER BY created_at ASC').all();
+  const { results: people } = await db.prepare('SELECT id, name, email, created_at, last_seen_at FROM chat_participants ORDER BY created_at ASC').all();
   const { results: conversations } = await db.prepare('SELECT id, participant_id, title, created_at, updated_at FROM chat_conversations ORDER BY created_at ASC').all();
   const { results: messages } = await db.prepare('SELECT conversation_id, participant_id, role, content, model, input_tokens, output_tokens, cost_micros, status, created_at FROM chat_messages ORDER BY created_at ASC').all();
   return new Response(JSON.stringify({ exportedAt: isoNow(), participants: people, conversations, messages }, null, 2), {
@@ -432,6 +589,17 @@ function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extraHeaders },
+  });
+}
+
+function csv(basename, rows) {
+  const body = rows.map((cells) => cells.map(csvCell).join(',')).join('\r\n');
+  return new Response(`﻿${body}\r\n`, {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${basename}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      'Cache-Control': 'no-store',
+    },
   });
 }
 
@@ -493,8 +661,19 @@ function isoNow() {
   return new Date().toISOString();
 }
 
+function toIso(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 function clean(value, max) {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function normalizeEmail(value) {
+  const email = String(value || '').trim().toLowerCase().slice(0, 200);
+  return /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email) ? email : '';
 }
 
 function titleFrom(message) {
@@ -507,8 +686,11 @@ function usdToMicros(value, fallback) {
   return Math.round((Number.isFinite(n) && n > 0 ? n : fallback) * 1e6);
 }
 
+// Text that starts like a spreadsheet formula gets a leading apostrophe, so Excel and
+// Sheets show it as text instead of evaluating it (answers often start with "- ").
 function csvCell(value) {
-  const text = value === true ? 'yes' : value === false ? 'no' : String(value == null ? '' : value);
+  let text = value === true ? 'yes' : value === false ? 'no' : String(value == null ? '' : value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

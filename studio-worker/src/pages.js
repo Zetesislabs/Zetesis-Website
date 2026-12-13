@@ -1,7 +1,9 @@
-// HTML for the chat, the class forms and the admin view. Client scripts are written
+// HTML for the chat, the responses section and the admin view. Client scripts are written
 // with String.raw and contain no backticks or template placeholders.
-
-import { FORMS, FORM_ORDER } from './forms.js';
+//
+// Students see the chat and one small "Responses" button. It leads to /responses, which
+// lists the forms open at that moment (GET /api/forms); each form loads the student's saved
+// answers (GET /api/forms/:slug) and saves them back (POST /api/forms/:slug).
 
 function esc(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,24 +30,33 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn { border: 0; border-radius: 10px; padding: 10px 16px; background: var(--accent); color: var(--accent-fg); font-weight: 600; cursor: pointer; min-height: 44px; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn.small { padding: 6px 10px; min-height: 32px; font-size: 13px; border-radius: 8px; }
 .linkish { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .error { color: var(--error); min-height: 1.4em; margin: 6px 0 0; font-size: 14px; }
 .okmsg { color: var(--ok); font-size: 14px; margin: 8px 0 0; }
+.muted { color: var(--muted); }
 label.field { display: block; margin: 0 0 16px; font-weight: 600; font-size: 15px; }
-label.field input[type=text], label.field input[type=email], label.field textarea {
+label.field input[type=text], label.field input[type=email], label.field input[type=password], label.field textarea {
   display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--bg); font-weight: 400; font-size: 16px; }
 label.field textarea { resize: vertical; line-height: 1.5; }
 label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 0 0 16px; }
-label.check input { width: 20px; height: 20px; margin-top: 3px; }
+label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; }
 
-/* Join card and forms */
+/* Join card and the responses section */
 .page { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 32px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
 .card { width: 100%; max-width: 640px; }
 .card h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
 .card .intro { color: var(--muted); margin: 0 0 24px; }
-.topline { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; font-size: 14px; color: var(--muted); }
+.topline { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 28px; font-size: 14px; color: var(--muted); }
 .brand { font-weight: 700; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.backlink { font-weight: 600; color: var(--fg); text-decoration: none; }
+.formcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; }
+.formcard:hover { background: var(--panel); }
+.formcard-title { display: block; font-weight: 600; }
+.formcard-meta { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.status { font-size: 14px; color: var(--muted); margin: -12px 0 20px; }
+.note { font-size: 14px; color: var(--error); margin: 0 0 12px; }
 
 /* Chat */
 .app { display: flex; height: 100vh; height: 100dvh; }
@@ -54,10 +65,13 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; }
 .history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .history button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .history button:hover, .history button.active { background: var(--line); }
-.sidebar-foot { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
-.sidebar-foot .forms { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sidebar-foot { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; color: var(--muted); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.topbar-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.pill:hover { background: var(--panel); }
+.badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: 11px; line-height: 18px; text-align: center; }
 .icon-btn { background: none; border: 0; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn:hover { background: var(--panel); }
 .icon-btn svg { width: 22px; height: 22px; }
@@ -91,6 +105,7 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; }
   .sidebar.open { transform: none; }
 }
 @media (min-width: 861px) { #toggleSidebar { visibility: hidden; } }
+@media (max-width: 480px) { .topbar { grid-template-columns: auto 1fr auto; } .topbar .brand { justify-self: start; padding-left: 4px; } }
 
 /* Admin */
 .admin { max-width: 1100px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
@@ -109,11 +124,13 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; }
 .tablewrap { overflow-x: auto; }
 table.grid { border-collapse: collapse; width: 100%; font-size: 14px; }
 table.grid th, table.grid td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid input[type=datetime-local] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
+.access-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.state-open { color: var(--ok); font-weight: 600; }
 .transcript { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
 .transcript .turn { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .transcript .who { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 textarea.prompt { width: 100%; min-height: 55vh; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.muted { color: var(--muted); }
 .links li { margin: 6px 0; }
 .links code { font-size: 14px; }
 `;
@@ -129,14 +146,22 @@ function apiCall(method, path, body) {
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function fmtTime(iso) { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function fmtWhen(iso) { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
 function renderJoin(container, title, onDone) {
   container.innerHTML =
     '<div class="card"><h1>' + escHtml(title) + '</h1>' +
-    '<p class="intro">Enter your name, your UNI or email, and the class code your instructor gave you.</p>' +
+    '<p class="intro">Enter your name, your email and the class code your instructor gave you. Use the same email each time: your chats and responses are saved to it.</p>' +
     '<form id="joinForm" novalidate>' +
     '<label class="field">Name<input type="text" name="name" autocomplete="name" required></label>' +
-    '<label class="field">UNI or email<input type="text" name="uni" autocomplete="email" required></label>' +
-    '<label class="field">Class code<input type="text" name="code" autocomplete="off" autocapitalize="off" required></label>' +
+    '<label class="field">Email<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>' +
+    '<label class="field">Class code<input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>' +
     '<button class="btn" type="submit">Continue</button><p class="error" id="joinError" role="alert"></p></form></div>';
   var form = container.querySelector('#joinForm');
   form.querySelector('input').focus();
@@ -145,7 +170,7 @@ function renderJoin(container, title, onDone) {
     var btn = form.querySelector('button');
     btn.disabled = true;
     function val(n) { return form.querySelector('[name="' + n + '"]').value; }
-    apiCall('POST', '/api/join', { name: val('name'), uni: val('uni'), code: val('code') }).then(function (r) {
+    apiCall('POST', '/api/join', { name: val('name'), email: val('email'), code: val('code') }).then(function (r) {
       btn.disabled = false;
       if (r.ok) onDone(r.data);
       else form.querySelector('#joinError').textContent = r.data.error || 'Could not join. Please try again.';
@@ -169,6 +194,9 @@ const CHAT_JS = String.raw`
   var input = document.getElementById('input');
   var sendBtn = document.getElementById('send');
   var sidebar = document.getElementById('sidebar');
+  var respLink = document.getElementById('respLink');
+  var badge = document.getElementById('respBadge');
+  var badgeTimer = null;
   var SEND_ICON = sendBtn.innerHTML;
   var STOP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
 
@@ -185,7 +213,19 @@ const CHAT_JS = String.raw`
     gate.hidden = true; app.hidden = false;
     document.getElementById('whoami').textContent = me.name;
     refreshHistory(true);
+    refreshBadge();
+    if (!badgeTimer) badgeTimer = setInterval(function () { if (!document.hidden) refreshBadge(); }, 30000);
     input.focus();
+  }
+  // The Responses button shows how many open forms are still waiting for this student.
+  function refreshBadge() {
+    apiCall('GET', '/api/forms').then(function (r) {
+      if (!r.ok) return;
+      var waiting = (r.data.forms || []).filter(function (f) { return !f.response; }).length;
+      badge.textContent = waiting ? String(waiting) : '';
+      badge.hidden = !waiting;
+      respLink.setAttribute('aria-label', waiting ? 'Responses, ' + waiting + (waiting === 1 ? ' form' : ' forms') + ' to fill in' : 'Responses');
+    });
   }
   function refreshHistory(openLatest) {
     return apiCall('GET', '/api/conversations').then(function (r) {
@@ -213,18 +253,15 @@ const CHAT_JS = String.raw`
       (r.data.messages || []).forEach(function (m) {
         if (m.role === 'user') addUser(m.content); else addAssistant().set(m.content, true);
       });
-      highlightActive();
+      refreshHistory(false);
       scrollToBottom(true);
     });
-  }
-  function highlightActive() {
-    refreshHistory(false);
   }
   function newChat() {
     if (state.streaming) return;
     state.conversationId = null;
     clearThread();
-    highlightActive();
+    refreshHistory(false);
     closeSidebar();
     input.focus();
   }
@@ -347,8 +384,10 @@ const CHAT_JS = String.raw`
   document.getElementById('composer').addEventListener('submit', function (e) { e.preventDefault(); send(); });
   document.getElementById('newChat').addEventListener('click', newChat);
   document.getElementById('newChatTop').addEventListener('click', newChat);
-  document.getElementById('toggleSidebar').addEventListener('click', function () { sidebar.classList.toggle('open'); });
+  document.getElementById('toggleSidebar').addEventListener('click', function (e) { e.stopPropagation(); sidebar.classList.toggle('open'); });
+  document.querySelector('.main').addEventListener('click', function () { closeSidebar(); });
   document.getElementById('switchUser').addEventListener('click', signOut);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !app.hidden) refreshBadge(); });
   autosize();
   start();
 })();
@@ -402,48 +441,159 @@ function mdInline(s) {
 }
 `;
 
-const FORM_JS = String.raw`
+const RESPONSES_JS = String.raw`
 (function () {
   var gate = document.getElementById('gate');
-  var formWrap = document.getElementById('formWrap');
-  var form = document.getElementById('classForm');
-  var slug = form.getAttribute('data-slug');
-  var title = form.getAttribute('data-title');
-  function show(me) {
-    gate.hidden = true; formWrap.hidden = false;
-    document.getElementById('wholine').hidden = false;
-    document.getElementById('whoami').textContent = me.name + (me.uni ? ' (' + me.uni + ')' : '');
-    var first = form.querySelector('input, textarea'); if (first) first.focus();
+  var pageEl = document.getElementById('respPage');
+  var listView = document.getElementById('listView');
+  var formView = document.getElementById('formView');
+  var formList = document.getElementById('formList');
+  var listNote = document.getElementById('listNote');
+  var titleEl = document.getElementById('formTitle');
+  var introEl = document.getElementById('formIntro');
+  var statusEl = document.getElementById('formStatus');
+  var fieldsEl = document.getElementById('fields');
+  var form = document.getElementById('theForm');
+  var submitBtn = document.getElementById('submitBtn');
+  var errEl = document.getElementById('formError');
+  var okEl = document.getElementById('formOk');
+  var current = null;
+  var signedIn = false;
+
+  function slugFromPath() {
+    var m = /^\/responses\/([a-z0-9-]+)\/?$/.exec(location.pathname);
+    return m ? m[1] : '';
   }
-  apiCall('GET', '/api/me').then(function (r) {
-    if (r.ok) show(r.data);
-    else { formWrap.hidden = true; gate.hidden = false; renderJoin(gate, title, show); }
-  });
-  document.getElementById('switchUser').addEventListener('click', signOut);
+  function start() {
+    apiCall('GET', '/api/me').then(function (r) { if (r.ok) show(r.data); else showGate(); });
+  }
+  function showGate() {
+    signedIn = false;
+    pageEl.hidden = true; gate.hidden = false;
+    renderJoin(gate, 'Join your class', show);
+  }
+  function show(me) {
+    signedIn = true;
+    gate.hidden = true; pageEl.hidden = false;
+    document.getElementById('whoami').textContent = me.name + ' (' + me.email + ')';
+    route();
+  }
+  function route() {
+    var slug = slugFromPath();
+    if (slug) openForm(slug); else showList('');
+  }
+
+  function showList(note) {
+    current = null;
+    formView.hidden = true; listView.hidden = false;
+    listNote.textContent = note || '';
+    listNote.hidden = !note;
+    formList.innerHTML = '';
+    apiCall('GET', '/api/forms').then(function (r) {
+      if (r.status === 401) return showGate();
+      formList.innerHTML = '';
+      if (!r.ok) { formList.appendChild(el('p', 'error', r.data.error || 'Could not load your forms.')); return; }
+      var list = r.data.forms || [];
+      if (!list.length) {
+        formList.appendChild(el('p', 'muted', 'Nothing to fill in right now. Your instructors will open forms here during class.'));
+        return;
+      }
+      list.forEach(function (f) {
+        var a = el('a', 'formcard');
+        a.href = '/responses/' + f.slug;
+        a.appendChild(el('span', 'formcard-title', f.title));
+        var bits = [f.response ? 'Submitted at ' + fmtTime(f.response.updatedAt) + '. You can still edit it.' : 'Not submitted yet.'];
+        if (f.closesAt) bits.push('Closes at ' + fmtTime(f.closesAt) + '.');
+        a.appendChild(el('span', 'formcard-meta', bits.join(' ')));
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          history.pushState(null, '', '/responses/' + f.slug);
+          openForm(f.slug);
+        });
+        formList.appendChild(a);
+      });
+    });
+  }
+
+  function openForm(slug) {
+    apiCall('GET', '/api/forms/' + encodeURIComponent(slug)).then(function (r) {
+      if (r.status === 401) return showGate();
+      if (!r.ok) {
+        history.replaceState(null, '', '/responses');
+        showList(r.data.error || 'That form is not open right now.');
+        return;
+      }
+      current = { slug: slug, form: r.data.form, closesAt: r.data.closesAt, response: r.data.response };
+      renderForm();
+    });
+  }
+
+  function renderForm() {
+    listView.hidden = true; formView.hidden = false;
+    titleEl.textContent = current.form.title;
+    introEl.textContent = current.form.intro;
+    errEl.textContent = ''; okEl.textContent = '';
+    renderStatus();
+    fieldsEl.innerHTML = '';
+    var answers = current.response ? current.response.answers : {};
+    current.form.fields.forEach(function (f) {
+      var value = answers[f.name];
+      if (f.type === 'checkbox') {
+        var check = el('label', 'check');
+        var box = document.createElement('input');
+        box.type = 'checkbox'; box.name = f.name; box.checked = value === true;
+        check.appendChild(box); check.appendChild(el('span', '', f.label));
+        fieldsEl.appendChild(check);
+        return;
+      }
+      var label = el('label', 'field', f.label);
+      var input;
+      if (f.type === 'textarea') { input = document.createElement('textarea'); input.rows = f.rows || 6; }
+      else { input = document.createElement('input'); input.type = f.type === 'email' ? 'email' : 'text'; if (f.placeholder) input.placeholder = f.placeholder; }
+      input.name = f.name;
+      input.value = value == null ? '' : String(value);
+      if (f.required) input.required = true;
+      label.appendChild(input);
+      fieldsEl.appendChild(label);
+    });
+    submitBtn.textContent = current.response ? 'Update response' : 'Submit';
+    window.scrollTo(0, 0);
+    var first = fieldsEl.querySelector('input, textarea');
+    if (first) first.focus();
+  }
+  function renderStatus() {
+    var bits = [current.response ? 'Submitted at ' + fmtTime(current.response.updatedAt) + '.' : 'Not submitted yet.'];
+    if (current.closesAt) bits.push('Closes at ' + fmtTime(current.closesAt) + '.');
+    statusEl.textContent = bits.join(' ');
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!current) return;
     var body = {};
-    Array.prototype.forEach.call(form.elements, function (el) {
-      if (!el.name) return;
-      body[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    Array.prototype.forEach.call(form.elements, function (x) {
+      if (!x.name) return;
+      body[x.name] = x.type === 'checkbox' ? x.checked : x.value;
     });
-    var btn = form.querySelector('button[type=submit]');
-    var err = document.getElementById('formError');
-    var ok = document.getElementById('formOk');
-    err.textContent = ''; ok.textContent = '';
-    btn.disabled = true;
-    apiCall('POST', '/api/forms/' + slug, body).then(function (r) {
-      btn.disabled = false;
-      if (r.ok) {
-        var t = new Date(r.data.savedAt);
-        ok.textContent = 'Saved at ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Thank you. If you change anything, submit again and we will use your latest answers.';
-      } else if (r.status === 401) {
-        formWrap.hidden = true; gate.hidden = false; renderJoin(gate, title, show);
-      } else {
-        err.textContent = r.data.error || 'Could not save. Please try again.';
-      }
+    errEl.textContent = ''; okEl.textContent = '';
+    submitBtn.disabled = true;
+    apiCall('POST', '/api/forms/' + encodeURIComponent(current.slug), body).then(function (r) {
+      submitBtn.disabled = false;
+      if (r.status === 401) return showGate();
+      if (!r.ok) { errEl.textContent = r.data.error || 'Could not save. Please try again.'; return; }
+      current.response = r.data.response;
+      renderStatus();
+      submitBtn.textContent = 'Update response';
+      okEl.textContent = 'Saved at ' + fmtTime(r.data.response.updatedAt) + '. You can change your answers and submit again until the form closes.';
     });
   });
+  document.getElementById('backToList').addEventListener('click', function () {
+    history.pushState(null, '', '/responses');
+    showList('');
+  });
+  window.addEventListener('popstate', function () { if (signedIn) route(); });
+  document.getElementById('switchUser').addEventListener('click', signOut);
+  start();
 })();
 `;
 
@@ -454,7 +604,9 @@ const ADMIN_JS = String.raw`
   var dash = document.getElementById('dash');
   var view = document.getElementById('view');
   var tabsEl = document.getElementById('tabs');
-  var current = null, timer = null, hideNames = false, present = false;
+  var current = null, timer = null, statsTimer = null, hideNames = false, present = false;
+  var shortTitle = {};
+  forms.forEach(function (f) { shortTitle[f.slug] = f.title.split(':')[0]; });
 
   function start() {
     apiCall('GET', '/api/admin/summary').then(function (r) {
@@ -476,9 +628,10 @@ const ADMIN_JS = String.raw`
   function showDash(summary) {
     login.hidden = true; dash.hidden = false;
     renderStats(summary);
+    if (!statsTimer) statsTimer = setInterval(refreshStats, 30000);
     tabsEl.innerHTML = '';
-    var tabs = forms.map(function (f) { return { id: f.slug, label: f.title.split(':')[0] }; })
-      .concat([{ id: 'chats', label: 'Chats' }, { id: 'prompt', label: 'System prompt' }, { id: 'links', label: 'Links' }]);
+    var tabs = forms.map(function (f) { return { id: f.slug, label: shortTitle[f.slug] }; })
+      .concat([{ id: 'access', label: 'Access' }, { id: 'chats', label: 'Chats' }, { id: 'prompt', label: 'System prompt' }, { id: 'links', label: 'Links' }]);
     tabs.forEach(function (t) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = t.label; b.setAttribute('data-id', t.id);
@@ -487,39 +640,52 @@ const ADMIN_JS = String.raw`
     });
     select(current || forms[0].slug);
   }
+  function refreshStats() {
+    apiCall('GET', '/api/admin/summary').then(function (r) { if (r.ok) renderStats(r.data); });
+  }
   function renderStats(s) {
+    var open = (s.openForms || []).map(function (slug) { return shortTitle[slug] || slug; });
     var parts = [
-      s.participants + ' people joined',
+      open.length ? 'Open now: ' + open.join(', ') : 'No forms open',
+      s.participants + (s.participants === 1 ? ' person' : ' people') + ' joined',
       s.messages + ' chat messages',
       'model ' + s.model,
       'spend today $' + s.todayCostUsd.toFixed(2) + ', total $' + s.costUsd.toFixed(2)
     ];
-    forms.forEach(function (f) { parts.push(f.title.split(':')[0] + ': ' + (s.forms[f.slug] || 0)); });
-    var el = document.getElementById('stats'); el.innerHTML = '';
-    parts.forEach(function (p) { var span = document.createElement('span'); span.textContent = p; el.appendChild(span); });
+    forms.forEach(function (f) { parts.push(shortTitle[f.slug] + ': ' + (s.forms[f.slug] || 0)); });
+    var box = document.getElementById('stats'); box.innerHTML = '';
+    parts.forEach(function (p, i) { box.appendChild(el('span', i === 0 && open.length ? 'state-open' : '', p)); });
   }
   function select(id) {
     current = id;
     Array.prototype.forEach.call(tabsEl.children, function (b) { b.className = b.getAttribute('data-id') === id ? 'active' : ''; });
     if (timer) { clearInterval(timer); timer = null; }
     view.innerHTML = '';
+    if (id === 'access') return showAccess();
     if (id === 'chats') return showChats();
     if (id === 'prompt') return showPrompt();
     if (id === 'links') return showLinks();
     showForm(id);
   }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function describeAccess(a, now) {
+    if (a.open) return a.closesAt ? 'Open until ' + fmtWhen(a.closesAt) : 'Open';
+    if (a.opensAt && a.opensAt > now) return 'Opens ' + fmtWhen(a.opensAt);
+    if (a.closesAt && a.closesAt <= now) return 'Closed ' + fmtWhen(a.closesAt);
+    return 'Closed';
+  }
 
   function showForm(slug) {
     var def = forms.filter(function (f) { return f.slug === slug; })[0];
     var bar = el('div', 'toolbar');
     var csv = el('a', '', 'Download CSV'); csv.href = '/api/admin/forms/' + slug + '.csv'; bar.appendChild(csv);
+    var all = el('a', '', 'Every version (CSV)'); all.href = '/api/admin/forms/' + slug + '/revisions.csv'; bar.appendChild(all);
     var live = el('label'); var liveBox = document.createElement('input'); liveBox.type = 'checkbox'; liveBox.checked = true;
     live.appendChild(liveBox); live.appendChild(document.createTextNode(' Refresh every 10 s')); bar.appendChild(live);
     var hide = el('label'); var hideBox = document.createElement('input'); hideBox.type = 'checkbox'; hideBox.checked = hideNames;
     hide.appendChild(hideBox); hide.appendChild(document.createTextNode(' Hide names')); bar.appendChild(hide);
     var pres = el('label'); var presBox = document.createElement('input'); presBox.type = 'checkbox'; presBox.checked = present;
     pres.appendChild(presBox); pres.appendChild(document.createTextNode(' Large text for the room')); bar.appendChild(pres);
+    var stateEl = el('span'); bar.appendChild(stateEl);
     var count = el('span', 'muted'); bar.appendChild(count);
     view.appendChild(bar);
     var list = el('div', present ? 'present' : ''); view.appendChild(list);
@@ -527,17 +693,19 @@ const ADMIN_JS = String.raw`
       apiCall('GET', '/api/admin/forms/' + slug).then(function (r) {
         if (!r.ok) return;
         var rows = r.data.responses || [];
-        var total = r.data.submissions || rows.length;
-        count.textContent = rows.length + (rows.length === 1 ? ' person' : ' people') + (total > rows.length ? " (showing each person's latest; " + total + ' submissions in all)' : '');
+        stateEl.textContent = describeAccess(r.data.access, r.data.now);
+        stateEl.className = r.data.access.open ? 'state-open' : 'muted';
+        count.textContent = rows.length + (rows.length === 1 ? ' response' : ' responses');
         list.innerHTML = '';
         if (!rows.length) list.appendChild(el('p', 'muted', 'No responses yet.'));
         rows.forEach(function (row) {
           var card = el('div', 'resp');
-          var when = new Date(row.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          card.appendChild(el('div', 'meta', (hideNames ? 'Response' : row.name + (row.uni ? ' (' + row.uni + ')' : '')) + ' · ' + when));
+          var meta = (hideNames ? 'Response' : row.name + ' (' + row.email + ')') + ' · ' + fmtTime(row.updatedAt);
+          if (row.revision > 1) meta += ' · edited';
+          card.appendChild(el('div', 'meta', meta));
           def.fields.forEach(function (f) {
             var v = row.answers[f.name];
-            if (v === undefined || v === '' || (f.type === 'email' && hideNames)) return;
+            if (v === undefined || v === '') return;
             var qa = el('div', 'qa');
             qa.appendChild(el('div', 'q', f.label));
             qa.appendChild(el('div', 'a', v === true ? 'Yes' : v === false ? 'No' : String(v)));
@@ -554,6 +722,70 @@ const ADMIN_JS = String.raw`
     timer = setInterval(load, 10000);
   }
 
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toLocalInput(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fromLocalInput(value) {
+    if (!value) return null;
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  function showAccess() {
+    var zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zone = ''; }
+    view.appendChild(el('p', 'muted', 'Students see a form under Responses only while it is open. Forms open and close on their own at the times set here. Times are in your time zone' + (zone ? ' (' + zone + ')' : '') + '. Leave Closes empty to keep a form open until you close it.'));
+    var msg = el('p', 'okmsg', ''); view.appendChild(msg);
+    var wrap = el('div', 'tablewrap'); view.appendChild(wrap);
+    function load() {
+      apiCall('GET', '/api/admin/access').then(function (r) {
+        if (!r.ok) return;
+        wrap.innerHTML = '';
+        var t = el('table', 'grid');
+        var head = el('tr');
+        ['Form', 'Status', 'Opens', 'Closes', ''].forEach(function (h) { head.appendChild(el('th', '', h)); });
+        t.appendChild(head);
+        (r.data.forms || []).forEach(function (f) {
+          var tr = el('tr');
+          tr.appendChild(el('td', '', f.title));
+          tr.appendChild(el('td', f.open ? 'state-open' : 'muted', describeAccess(f, r.data.now)));
+          var opens = document.createElement('input'); opens.type = 'datetime-local'; opens.value = toLocalInput(f.opensAt);
+          opens.setAttribute('aria-label', f.title + ': opens');
+          var closes = document.createElement('input'); closes.type = 'datetime-local'; closes.value = toLocalInput(f.closesAt);
+          closes.setAttribute('aria-label', f.title + ': closes');
+          var tdOpen = el('td'); tdOpen.appendChild(opens); tr.appendChild(tdOpen);
+          var tdClose = el('td'); tdClose.appendChild(closes); tr.appendChild(tdClose);
+          var actions = el('div', 'access-actions');
+          var save = el('button', 'btn small', 'Save times'); save.type = 'button';
+          var openNow = el('button', 'btn small ghost', 'Open now'); openNow.type = 'button';
+          var closeNow = el('button', 'btn small ghost', 'Close now'); closeNow.type = 'button';
+          actions.appendChild(save); actions.appendChild(openNow); actions.appendChild(closeNow);
+          var tdActions = el('td'); tdActions.appendChild(actions); tr.appendChild(tdActions);
+          function put(body) {
+            apiCall('PUT', '/api/admin/access/' + f.slug, body).then(function (s) {
+              if (!s.ok) { msg.className = 'error'; msg.textContent = s.data.error || 'Could not save.'; return; }
+              msg.className = 'okmsg'; msg.textContent = f.title + ': ' + describeAccess(s.data, s.data.now) + '.';
+              load(); refreshStats();
+            });
+          }
+          save.addEventListener('click', function () {
+            if ((opens.value && !fromLocalInput(opens.value)) || (closes.value && !fromLocalInput(closes.value))) {
+              msg.className = 'error'; msg.textContent = 'Please enter complete dates and times.'; return;
+            }
+            put({ action: 'set', opensAt: fromLocalInput(opens.value), closesAt: fromLocalInput(closes.value) });
+          });
+          openNow.addEventListener('click', function () { put({ action: 'open' }); });
+          closeNow.addEventListener('click', function () { put({ action: 'close' }); });
+          t.appendChild(tr);
+        });
+        wrap.appendChild(t);
+      });
+    }
+    load();
+  }
+
   function showChats() {
     var bar = el('div', 'toolbar');
     var exp = el('a', '', 'Download all chats (JSON)'); exp.href = '/api/admin/chats.json'; bar.appendChild(exp);
@@ -563,14 +795,14 @@ const ADMIN_JS = String.raw`
     apiCall('GET', '/api/admin/participants').then(function (r) {
       if (!r.ok) return;
       var t = el('table', 'grid');
-      var head = el('tr'); ['Name', 'UNI or email', 'Chats', 'Messages', 'Cost', 'Last seen', ''].forEach(function (h) { head.appendChild(el('th', '', h)); });
+      var head = el('tr'); ['Name', 'Email', 'Chats', 'Messages', 'Cost', 'Last seen', ''].forEach(function (h) { head.appendChild(el('th', '', h)); });
       t.appendChild(head);
       (r.data.participants || []).forEach(function (p) {
         var tr = el('tr');
-        tr.appendChild(el('td', '', p.name)); tr.appendChild(el('td', '', p.uni));
+        tr.appendChild(el('td', '', p.name)); tr.appendChild(el('td', '', p.email));
         tr.appendChild(el('td', '', String(p.conversations))); tr.appendChild(el('td', '', String(p.user_messages)));
         tr.appendChild(el('td', '', '$' + Number(p.cost_usd).toFixed(3)));
-        tr.appendChild(el('td', '', new Date(p.last_seen_at).toLocaleString()));
+        tr.appendChild(el('td', '', fmtWhen(p.last_seen_at)));
         var td = el('td'); var b = el('button', 'linkish', 'View'); b.type = 'button';
         b.addEventListener('click', function () { showTranscript(p.id, detail); });
         td.appendChild(b); tr.appendChild(td); t.appendChild(tr);
@@ -582,7 +814,7 @@ const ADMIN_JS = String.raw`
     apiCall('GET', '/api/admin/participants/' + encodeURIComponent(id)).then(function (r) {
       if (!r.ok) return;
       detail.hidden = false; detail.innerHTML = '';
-      detail.appendChild(el('h2', '', r.data.participant.name + ' (' + r.data.participant.uni + ')'));
+      detail.appendChild(el('h2', '', r.data.participant.name + ' (' + r.data.participant.email + ')'));
       (r.data.conversations || []).forEach(function (c) {
         detail.appendChild(el('h3', '', c.title || 'Conversation'));
         (r.data.messages || []).filter(function (m) { return m.conversation_id === c.id; }).forEach(function (m) {
@@ -599,7 +831,7 @@ const ADMIN_JS = String.raw`
   function showPrompt() {
     apiCall('GET', '/api/admin/system-prompt').then(function (r) {
       if (!r.ok) return;
-      var info = el('p', 'muted', r.data.isDefault ? 'Using the default prompt from the code.' : 'Last saved ' + new Date(r.data.savedAt).toLocaleString() + '.');
+      var info = el('p', 'muted', r.data.isDefault ? 'Using the default prompt from the code.' : 'Last saved ' + fmtWhen(r.data.savedAt) + '.');
       view.appendChild(info);
       var ta = el('textarea', 'prompt'); ta.value = r.data.prompt; ta.setAttribute('aria-label', 'System prompt'); view.appendChild(ta);
       var bar = el('div', 'toolbar');
@@ -620,9 +852,9 @@ const ADMIN_JS = String.raw`
   }
   function showLinks() {
     var origin = location.origin;
-    view.appendChild(el('p', '', 'Links for students:'));
+    view.appendChild(el('p', '', 'Students only need the chat link. Its Responses button lists the forms open at that moment. The direct form links work only while a form is open.'));
     var ul = el('ul', 'links');
-    [['Chat', '/']].concat(forms.map(function (f) { return [f.title, '/' + f.slug]; })).forEach(function (pair) {
+    [['Chat', '/'], ['Responses', '/responses']].concat(forms.map(function (f) { return [f.title, '/responses/' + f.slug]; })).forEach(function (pair) {
       var li = el('li'); li.appendChild(el('strong', '', pair[0] + ': ')); li.appendChild(el('code', '', origin + pair[1])); ul.appendChild(li);
     });
     view.appendChild(ul);
@@ -643,23 +875,22 @@ function shell(title, body, script) {
 }
 
 export function chatPage() {
-  const formLinks = FORM_ORDER.map((slug) => `<a href="/${slug}">${esc(FORMS[slug].title.split(':')[0])}</a>`).join('');
   return shell('Zetesis', `
 <div id="gate" class="page" hidden></div>
 <div id="app" class="app" hidden>
   <aside id="sidebar" class="sidebar" aria-label="Conversations">
     <button id="newChat" class="btn" type="button">New chat</button>
     <nav id="history" class="history" aria-label="Your conversations"></nav>
-    <div class="sidebar-foot">
-      <div class="forms">${formLinks}</div>
-      <div><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></div>
-    </div>
+    <div class="sidebar-foot"><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></div>
   </aside>
   <main class="main">
     <header class="topbar">
       <button id="toggleSidebar" class="icon-btn" type="button" aria-label="Show conversations">${ICON_MENU}</button>
       <span class="brand">Zetesis</span>
-      <button id="newChatTop" class="icon-btn" type="button" aria-label="New chat">${ICON_NEW}</button>
+      <div class="topbar-right">
+        <a id="respLink" class="pill" href="/responses">Responses<span id="respBadge" class="badge" hidden></span></a>
+        <button id="newChatTop" class="icon-btn" type="button" aria-label="New chat">${ICON_NEW}</button>
+      </div>
     </header>
     <div id="thread" class="thread">
       <div id="empty" class="empty"><h1>How can I help?</h1></div>
@@ -676,31 +907,32 @@ export function chatPage() {
 </div>`, CHAT_JS);
 }
 
-export function formPage(form) {
-  const fields = form.fields.map((f) => {
-    if (f.type === 'checkbox') {
-      return `<label class="check"><input type="checkbox" name="${esc(f.name)}"${f.required ? ' required' : ''}><span>${esc(f.label)}</span></label>`;
-    }
-    if (f.type === 'textarea') {
-      return `<label class="field">${esc(f.label)}<textarea name="${esc(f.name)}" rows="${Number(f.rows) || 6}"${f.required ? ' required' : ''}></textarea></label>`;
-    }
-    return `<label class="field">${esc(f.label)}<input type="${f.type === 'email' ? 'email' : 'text'}" name="${esc(f.name)}"${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ''}${f.required ? ' required' : ''}></label>`;
-  }).join('\n');
-  return shell(form.title, `
-<div class="page">
-  <div class="topline"><a class="brand" href="/">Zetesis</a><span id="wholine" hidden><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></span></div>
-  <div id="gate" class="card" hidden></div>
-  <div id="formWrap" class="card" hidden>
-    <h1>${esc(form.title)}</h1>
-    <p class="intro">${esc(form.intro)}</p>
-    <form id="classForm" data-slug="${esc(form.slug)}" data-title="${esc(form.title)}" novalidate>
-      ${fields}
-      <button class="btn" type="submit">Submit</button>
-      <p class="error" id="formError" role="alert"></p>
-      <p class="okmsg" id="formOk" role="status"></p>
-    </form>
+export function responsesPage() {
+  return shell('Responses', `
+<div id="gate" class="page" hidden></div>
+<div id="respPage" class="page" hidden>
+  <div class="topline"><a class="backlink" href="/">&larr; Back to chat</a><span><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></span></div>
+  <div class="card">
+    <div id="listView">
+      <h1>Responses</h1>
+      <p class="intro">Forms your instructors have open right now. Your answers are saved to your email.</p>
+      <p class="note" id="listNote" role="status" hidden></p>
+      <div id="formList"></div>
+    </div>
+    <div id="formView" hidden>
+      <p><button id="backToList" class="linkish" type="button">&larr; All responses</button></p>
+      <h1 id="formTitle"></h1>
+      <p class="intro" id="formIntro"></p>
+      <p class="status" id="formStatus"></p>
+      <form id="theForm" novalidate>
+        <div id="fields"></div>
+        <button class="btn" type="submit" id="submitBtn">Submit</button>
+        <p class="error" id="formError" role="alert"></p>
+        <p class="okmsg" id="formOk" role="status"></p>
+      </form>
+    </div>
   </div>
-</div>`, FORM_JS);
+</div>`, RESPONSES_JS);
 }
 
 export function adminPage(formList) {

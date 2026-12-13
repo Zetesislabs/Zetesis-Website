@@ -1,10 +1,12 @@
 -- Chat platform (replaces the Decision Engineering studio). The studio's tables
 -- above stay untouched: this migration only adds new ones.
 
+-- One row per student, keyed by email. Students join with their name, email and the
+-- class code; joining again with the same email signs in to the same row.
 CREATE TABLE IF NOT EXISTS chat_participants (
   id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
-  uni TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   last_seen_at TEXT NOT NULL
 );
@@ -43,16 +45,42 @@ CREATE INDEX IF NOT EXISTS idx_chat_messages_conversation ON chat_messages(conve
 CREATE INDEX IF NOT EXISTS idx_chat_messages_participant ON chat_messages(participant_id);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_created ON chat_messages(created_at);
 
+-- The current response to each form, one per email. Submitting again updates it and
+-- bumps the revision; every submission is also kept in form_response_revisions.
 CREATE TABLE IF NOT EXISTS form_responses (
-  id TEXT PRIMARY KEY,
   form TEXT NOT NULL,
+  email TEXT NOT NULL,
   participant_id TEXT NOT NULL,
   name TEXT NOT NULL,
-  uni TEXT NOT NULL DEFAULT '',
-  payload_json TEXT NOT NULL,
+  answers_json TEXT NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 1,
+  first_submitted_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (form, email)
+);
+CREATE INDEX IF NOT EXISTS idx_form_responses_updated ON form_responses(form, updated_at);
+
+CREATE TABLE IF NOT EXISTS form_response_revisions (
+  id TEXT PRIMARY KEY,
+  form TEXT NOT NULL,
+  email TEXT NOT NULL,
+  participant_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  answers_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_form_responses_form ON form_responses(form, created_at);
+CREATE INDEX IF NOT EXISTS idx_form_response_revisions_form ON form_response_revisions(form, email, revision);
+
+-- When each form is open to students. A form is open while opens_at <= now and
+-- (closes_at is empty or now < closes_at). No row, or no opens_at, means closed.
+-- Times are ISO 8601 UTC strings.
+CREATE TABLE IF NOT EXISTS form_access (
+  form TEXT PRIMARY KEY,
+  opens_at TEXT,
+  closes_at TEXT,
+  updated_at TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS system_prompt_versions (
   id TEXT PRIMARY KEY,
