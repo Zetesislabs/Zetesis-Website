@@ -75,6 +75,7 @@ Dhruv Gupta (b. 31 December 2002, Bengaluru, India). Principal Investigator at Z
 
 ## Talks
 
+- Invited talk, Open Source AI for Science Summit, Meta, Hudson Yards, New York, October 2026: *Formalizing Concept to Data and Data to Concept in ML* ([summit highlights](https://about.fb.com/news/2026/11/advancing-science-together-highlights-from-the-open-source-ai-for-science-summit/)).
 - NYC Lean, NYU Courant (Warren Weaver Hall), New York, 18 October 2026: *Formal Learning Theory in Lean 4* ([NYC Lean calendar](https://lean.nyc/calendar)).
 
 ## Awards
