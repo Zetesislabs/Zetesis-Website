@@ -101,9 +101,8 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .revision { color: var(--revision); }
 .revision b { font-size: .9em; margin-right: .25em; }
 .revision.quote { color: var(--student); }
-.revision ins { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.revision ins { text-decoration: none; }
 .revision del { text-decoration-thickness: 1.5px; }
-.revision.restore ins { text-decoration-style: dotted; text-decoration-thickness: 2px; }
 .revision.hypothesis span { font-style: italic; }
 .msg.assistant p.revision:has(+ p.revision) { margin-bottom: 5px; }
 .msg.assistant { align-self: stretch; overflow-wrap: anywhere; }
@@ -1130,10 +1129,10 @@ export function guidePage() {
   <main class="page"><div class="guide">
     <nav class="topline"><a class="backlink" href="/">&larr; Case</a><strong>Zetesis Labs</strong><a class="backlink" href="/responses">Forms</a></nav>
     <h1>How to use Zetesis</h1>
-    <video playsinline controls preload="metadata" aria-label="Patty Joint practice walkthrough" src="/guide/walkthrough.mp4">
+    <video playsinline controls preload="metadata" aria-label="Patty Joint practice walkthrough" src="/guide/walkthrough.mp4?v=2">
       <track kind="captions" src="/guide/captions.vtt" srclang="en" label="English" default>
     </video>
-    <div class="toolbar"><span class="muted">Patty Joint example · AI-generated voice</span><a class="backlink" href="/guide/quick-start.pdf" download>One-page guide (PDF)</a></div>
+    <div class="toolbar"><span class="muted">Patty Joint example · AI-generated voice</span><a class="backlink" href="/guide/quick-start.pdf?v=2" download>One-page guide (PDF)</a></div>
     <ol>
       <li>Enter your email and class code. Read the case opening.</li>
       <li><b>1A · On your own.</b> Open Forms, write your analysis and questions, then select Submit 1A.</li>
