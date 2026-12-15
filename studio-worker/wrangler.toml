@@ -1,7 +1,7 @@
 # Zetesis platform: a plain chat interface (OpenAI behind a system prompt) and class forms.
 # It replaces the Decision Engineering studio on the same Worker, so the Worker's existing
 # secrets and its D1 database carry over. The studio's code is archived in legacy/ and its
-# D1 tables are left untouched (migration 0007 only adds new tables).
+# D1 tables are left untouched (migration 0009 only adds new tables).
 #
 # Deploy:
 #   npx wrangler d1 export zetesis_decision_manifold_studio --remote --output <backup.sql>
@@ -19,12 +19,12 @@ workers_dev = false
 
 [vars]
 PLATFORM_ORIGIN = "https://platform.zetesislabs.com"
-CHAT_MODEL = "gpt-5.5"
+CHAT_MODEL = "gpt-6.3-astra"
 CHAT_REASONING_EFFORT = "low"
-CHAT_FALLBACK_MODEL = "gpt-5.4-mini"
 CHAT_MAX_OUTPUT_TOKENS = "3000"
-CHAT_INPUT_USD_PER_MILLION_TOKENS = "5.00"
-CHAT_OUTPUT_USD_PER_MILLION_TOKENS = "30.00"
+CHAT_INPUT_USD_PER_MILLION_TOKENS = "8.00"
+CHAT_CACHED_INPUT_USD_PER_MILLION_TOKENS = "0.40"
+CHAT_OUTPUT_USD_PER_MILLION_TOKENS = "40.00"
 PARTICIPANT_BUDGET_USD = "3"
 DAILY_BUDGET_USD = "60"
 # Set to "fixture" for offline local testing: canned replies, no model calls.

@@ -6,7 +6,7 @@ export const FORMS = {
   'test-1': {
     slug: 'test-1',
     title: 'Test 1: Case study analysis',
-    intro: 'Work on your own, without the tool. Enter your answers below and submit before the timer ends.',
+    intro: 'Giant Burger is considering buying Heavenly Donuts. What would you investigate before advising the CEO? Write your first answer on your own.',
     fields: [
       { name: 'answers', label: 'Your answers', type: 'textarea', rows: 12, required: true },
       { name: 'questions', label: 'The questions you would ask, one per line', type: 'textarea', rows: 8 },

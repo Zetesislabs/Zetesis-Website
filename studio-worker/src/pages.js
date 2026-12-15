@@ -212,7 +212,23 @@ const CHAT_JS = String.raw`
   function showApp(me) {
     gate.hidden = true; app.hidden = false;
     document.getElementById('whoami').textContent = me.name;
-    refreshHistory(true);
+    var practice = location.search === '?practice=test-1';
+    refreshHistory(!practice);
+    if (practice) {
+      history.replaceState(null, '', '/');
+      apiCall('GET', '/api/forms/test-1').then(function (r) {
+        if (state.streaming || state.conversationId || input.value) return;
+        var saved = r.ok && r.data.response && r.data.response.answers;
+        if (!saved) {
+          emptyEl.querySelector('h1').textContent = 'Test 1 is unavailable. Paste your answer here.';
+          return;
+        }
+        input.value = 'Giant Burger. My solo answer:\n' + saved.answers +
+          (saved.questions ? '\nMy questions:\n' + saved.questions : '');
+        autosize();
+        input.focus();
+      });
+    }
     refreshBadge();
     if (!badgeTimer) badgeTimer = setInterval(function () { if (!document.hidden) refreshBadge(); }, 30000);
     input.focus();
@@ -562,6 +578,7 @@ const RESPONSES_JS = String.raw`
     if (first) first.focus();
   }
   function renderStatus() {
+    document.getElementById('practice').hidden = !(current.slug === 'test-1' && current.response);
     var bits = [current.response ? 'Submitted at ' + fmtTime(current.response.updatedAt) + '.' : 'Not submitted yet.'];
     if (current.closesAt) bits.push('Closes at ' + fmtTime(current.closesAt) + '.');
     statusEl.textContent = bits.join(' ');
@@ -893,12 +910,12 @@ export function chatPage() {
       </div>
     </header>
     <div id="thread" class="thread">
-      <div id="empty" class="empty"><h1>How can I help?</h1></div>
+      <div id="empty" class="empty"><h1>What would you ask first?</h1></div>
       <div id="threadInner" class="thread-inner" aria-live="polite"></div>
     </div>
     <div class="composer-wrap">
       <form id="composer" class="composer">
-        <textarea id="input" rows="1" placeholder="Message" aria-label="Message"></textarea>
+        <textarea id="input" rows="1" placeholder="My first question for Giant Burger is..." aria-label="Message"></textarea>
         <button id="send" class="send" type="submit" aria-label="Send" disabled>${ICON_SEND}</button>
       </form>
       <p class="fineprint">Your messages are saved and your instructors can read them.</p>
@@ -927,6 +944,7 @@ export function responsesPage() {
       <form id="theForm" novalidate>
         <div id="fields"></div>
         <button class="btn" type="submit" id="submitBtn">Submit</button>
+        <a id="practice" class="backlink" href="/?practice=test-1" hidden>Practise my saved answer</a>
         <p class="error" id="formError" role="alert"></p>
         <p class="okmsg" id="formOk" role="status"></p>
       </form>

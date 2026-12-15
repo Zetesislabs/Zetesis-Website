@@ -1,5 +1,5 @@
 -- Chat platform (replaces the Decision Engineering studio). The studio's tables
--- above stay untouched: this migration only adds new ones.
+-- remain untouched. Production already has 0007_v2_m1 and 0008_v2_m2.
 
 -- One row per student, keyed by email. Students join with their name, email and the
 -- class code; joining again with the same email signs in to the same row.
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   content TEXT NOT NULL,
   model TEXT NOT NULL DEFAULT '',
   input_tokens INTEGER NOT NULL DEFAULT 0,
+  cached_input_tokens INTEGER NOT NULL DEFAULT 0,
   output_tokens INTEGER NOT NULL DEFAULT 0,
   cost_micros INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'ok',

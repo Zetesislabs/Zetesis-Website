@@ -1,4 +1,14 @@
-// Streaming chat call to the OpenAI Responses API (same endpoint the old studio used).
+export const DEFAULT_MODEL = 'gpt-6.3-astra';
+
+// Prices per million tokens also give the number of USD micros per token.
+export function costMicros(env, { inputTokens = 0, cachedInputTokens = 0, outputTokens = 0 } = {}) {
+  const uncached = Math.max(0, inputTokens - cachedInputTokens);
+  return Math.round(uncached * Number(env.CHAT_INPUT_USD_PER_MILLION_TOKENS || 8)
+    + Math.min(cachedInputTokens, inputTokens) * Number(env.CHAT_CACHED_INPUT_USD_PER_MILLION_TOKENS || 0.4)
+    + outputTokens * Number(env.CHAT_OUTPUT_USD_PER_MILLION_TOKENS || 40));
+}
+
+// Streaming chat call to the OpenAI Responses API.
 // onDelta(text) is awaited for each piece of output text.
 
 export async function streamChatCompletion(env, { instructions, messages, onDelta }) {
@@ -7,28 +17,18 @@ export async function streamChatCompletion(env, { instructions, messages, onDelt
   }
   if (!env.OPENAI_API_KEY) throw new Error('The model is not configured (OPENAI_API_KEY missing).');
 
-  const primary = cleanModel(env.CHAT_MODEL) || 'gpt-5.5';
-  const fallback = cleanModel(env.CHAT_FALLBACK_MODEL) || '';
-  try {
-    return await callModel(env, primary, instructions, messages, onDelta, true);
-  } catch (error) {
-    // Retry once on a fallback model, but only if no text has reached the student yet.
-    if (!fallback || fallback === primary || error.partial) throw error;
-    return callModel(env, fallback, instructions, messages, onDelta, false);
-  }
-}
-
-async function callModel(env, model, instructions, messages, onDelta, withReasoning) {
+  const model = cleanModel(env.CHAT_MODEL) || DEFAULT_MODEL;
   const body = {
     model,
     instructions,
     input: messages.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
     stream: true,
     store: false,
+    service_tier: 'default',
     max_output_tokens: positiveInt(env.CHAT_MAX_OUTPUT_TOKENS, 3000),
   };
   const effort = String(env.CHAT_REASONING_EFFORT || 'low').toLowerCase();
-  if (withReasoning && ['minimal', 'low', 'medium', 'high'].includes(effort)) body.reasoning = { effort };
+  if (['low', 'medium', 'high', 'xhigh', 'max'].includes(effort)) body.reasoning = { effort };
 
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
@@ -37,7 +37,7 @@ async function callModel(env, model, instructions, messages, onDelta, withReason
   });
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => ({}));
-    throw new Error(data?.error?.message || `Model request failed (${response.status}).`);
+    throw new Error('OpenAI ' + response.status + ': ' + (data?.error?.code || 'request failed'));
   }
 
   const reader = response.body.getReader();
@@ -45,21 +45,19 @@ async function callModel(env, model, instructions, messages, onDelta, withReason
   let buffer = '';
   let text = '';
   let usage = null;
+  let servedModel = model;
   let status = 'ok';
 
   const handle = async (event) => {
     if (event.type === 'response.output_text.delta' && event.delta) {
       text += event.delta;
       await onDelta(event.delta);
-    } else if (event.type === 'response.completed') {
+    } else if (event.type === 'response.completed' || event.type === 'response.incomplete') {
+      servedModel = event.response?.model || model;
       usage = event.response?.usage || usage;
-    } else if (event.type === 'response.incomplete') {
-      usage = event.response?.usage || usage;
-      status = 'incomplete';
+      if (event.type === 'response.incomplete') status = 'incomplete';
     } else if (event.type === 'response.failed' || event.type === 'error') {
-      const err = new Error(event.response?.error?.message || event.error?.message || event.message || 'The model returned an error.');
-      err.partial = text.length > 0;
-      throw err;
+      throw new Error(event.response?.error?.code || event.error?.code || 'The model returned an error.');
     }
   };
 
@@ -79,11 +77,15 @@ async function callModel(env, model, instructions, messages, onDelta, withReason
     }
   }
 
+  if (!usage) throw new Error('Stream ended without usage metadata.');
   return {
     text,
-    model,
+    model: servedModel,
+    rateLimits: Object.fromEntries([...response.headers].filter(([key]) =>
+      /^x-ratelimit-(limit|remaining|reset)-(requests|tokens|project-tokens)$/.test(key))),
     status,
     inputTokens: Number(usage?.input_tokens || 0),
+    cachedInputTokens: Number(usage?.input_tokens_details?.cached_tokens || 0),
     outputTokens: Number(usage?.output_tokens || 0),
   };
 }

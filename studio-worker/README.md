@@ -6,7 +6,7 @@ override it from `/admin` (saved versions live in D1; the newest wins).
 
 This replaced the Decision Engineering studio on the same Cloudflare Worker in December 2026.
 The studio's code is archived in `legacy/` and is no longer deployed. Its D1 tables are left as
-they were; migration `0007_chat_platform.sql` only adds new tables. The studio's old routes on
+they were; migration `0009_chat_platform.sql` only adds new tables. The studio's old routes on
 zetesislabs.com and the instructor host now redirect to the platform.
 
 ## What students see
@@ -49,18 +49,22 @@ ON CONFLICT(form) DO UPDATE SET opens_at = excluded.opens_at, closes_at = exclud
 - **Chats**: every student's transcripts, and a JSON export of all chats.
 - **System prompt**: edit the prompt; changes reach students within about 15 seconds.
 
-## Secrets (set with `npx wrangler secret put <NAME>`)
+## Secrets
 
 - `OPENAI_API_KEY`: already set on this Worker.
 - `PLATFORM_CLASS_CODE`: the code students type to join.
 - `PLATFORM_ADMIN_KEY`: the key for `/admin`.
 
-Never commit either code to this repository: it is public.
+Never commit either code or course material to this public repository. For a preview, use
+`wrangler versions upload --secrets-file <private-file> --preview-alias mock`, not
+`secret put` (which deploys). Add the course material through Admin > System prompt.
+Confirm the saved prompt includes the current teaching instructions: it replaces the default.
 
 ## Model and limits
 
-Set in `wrangler.toml`: `CHAT_MODEL` (default `gpt-5.5`, low reasoning effort), a fallback model,
-per-student and per-day spending caps, and token prices used to track spend.
+Set in `wrangler.toml`: `CHAT_MODEL` (GPT-6.3 Astra, low reasoning effort, no fallback),
+per-student and per-day spending limits, and standard input, cached input and output rates.
+The app checks recorded spend before each turn; it cannot see the provider's credit balance.
 
 ## Deploy
 

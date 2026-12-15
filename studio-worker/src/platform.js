@@ -9,7 +9,7 @@
 // form_access and are set from /admin.
 
 import { FORMS, FORM_ORDER, validateForm } from './forms.js';
-import { streamChatCompletion } from './openai.js';
+import { streamChatCompletion, costMicros, DEFAULT_MODEL } from './openai.js';
 import { DEFAULT_SYSTEM_PROMPT } from './system-prompt.js';
 import { chatPage, responsesPage, adminPage, notFoundPage } from './pages.js';
 
@@ -17,7 +17,7 @@ const SESSION_COOKIE = 'zl_session';
 const ADMIN_COOKIE = 'zl_admin';
 const SESSION_DAYS = 60;
 const ADMIN_HOURS = 12;
-const MAX_MESSAGE_CHARS = 12000;
+const MAX_MESSAGE_CHARS = 16500; // Both 8,000-character Test 1 fields plus their headings.
 const HISTORY_MESSAGES = 40;
 const HISTORY_CHARS = 60000;
 const PROMPT_CACHE_MS = 15000;
@@ -191,6 +191,7 @@ async function chat(request, env, ctx, me) {
   }
   const overBudget = await budgetProblem(env, me.id);
   if (overBudget) return json({ error: overBudget }, 429);
+  const diagnostics = body.diagnostics === true && await isAdmin(request, env);
 
   const now = isoNow();
   let conversationId = clean(body.conversationId, 64);
@@ -241,16 +242,19 @@ async function chat(request, env, ctx, me) {
     try {
       const at = isoNow();
       await env.STUDIO_DB.batch([
-        env.STUDIO_DB.prepare('INSERT INTO chat_messages (id, conversation_id, participant_id, role, content, model, input_tokens, output_tokens, cost_micros, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(crypto.randomUUID(), conversationId, me.id, 'assistant', text, (result && result.model) || '', inputTokens, outputTokens,
-            costMicros(env, inputTokens, outputTokens), failure ? 'error' : ((result && result.status) || 'ok'), at),
+        env.STUDIO_DB.prepare('INSERT INTO chat_messages (id, conversation_id, participant_id, role, content, model, input_tokens, cached_input_tokens, output_tokens, cost_micros, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(crypto.randomUUID(), conversationId, me.id, 'assistant', text, result?.model || '', inputTokens, result?.cachedInputTokens || 0, outputTokens,
+            costMicros(env, result || {}), failure ? 'error' : (result?.status || 'ok'), at),
         env.STUDIO_DB.prepare('UPDATE chat_conversations SET updated_at = ? WHERE id = ?').bind(at, conversationId),
         env.STUDIO_DB.prepare('UPDATE chat_participants SET last_seen_at = ? WHERE id = ?').bind(at, me.id),
       ]);
     } catch (error) {
       console.error('saving the reply failed', error);
     }
-    if (failure) await send({ type: 'error', message: 'The model could not answer just now. Please send your message again.' });
+    if (diagnostics) await send({ type: 'usage', model: result?.model, inputTokens, outputTokens,
+      cachedInputTokens: result?.cachedInputTokens || 0, costMicros: costMicros(env, result || {}),
+      rateLimits: result?.rateLimits, status: result?.status || 'error', failure });
+    if (failure || !text.trim()) await send({ type: 'error', message: 'The model could not answer just now. Please send your message again.' });
     else await send({ type: 'done' });
     try { await writer.close(); } catch { /* client already gone */ }
   })());
@@ -293,12 +297,6 @@ async function budgetProblem(env, participantId) {
   const today = await env.STUDIO_DB.prepare('SELECT COALESCE(SUM(cost_micros), 0) AS spent FROM chat_messages WHERE created_at >= ?').bind(dayStart).first();
   if (Number(today && today.spent) >= perDay) return 'The class has reached today\'s usage limit for this tool. Please tell your instructor.';
   return '';
-}
-
-function costMicros(env, inputTokens, outputTokens) {
-  const inPrice = Number(env.CHAT_INPUT_USD_PER_MILLION_TOKENS || 5);
-  const outPrice = Number(env.CHAT_OUTPUT_USD_PER_MILLION_TOKENS || 30);
-  return Math.round(inputTokens * inPrice + outputTokens * outPrice);
 }
 
 // ------------------------------------------------------------------ forms and access
@@ -435,7 +433,7 @@ async function adminSummary(env) {
     messages: Number(msgs && msgs.n) || 0,
     costUsd: (Number(msgs && msgs.cost) || 0) / 1e6,
     todayCostUsd: (Number(today && today.cost) || 0) / 1e6,
-    model: env.CHAT_MODEL || 'gpt-5.5',
+    model: env.CHAT_MODEL || DEFAULT_MODEL,
   });
 }
 
@@ -544,7 +542,7 @@ async function adminChatsExport(env) {
   const db = env.STUDIO_DB;
   const { results: people } = await db.prepare('SELECT id, name, email, created_at, last_seen_at FROM chat_participants ORDER BY created_at ASC').all();
   const { results: conversations } = await db.prepare('SELECT id, participant_id, title, created_at, updated_at FROM chat_conversations ORDER BY created_at ASC').all();
-  const { results: messages } = await db.prepare('SELECT conversation_id, participant_id, role, content, model, input_tokens, output_tokens, cost_micros, status, created_at FROM chat_messages ORDER BY created_at ASC').all();
+  const { results: messages } = await db.prepare('SELECT conversation_id, participant_id, role, content, model, input_tokens, cached_input_tokens, output_tokens, cost_micros, status, created_at FROM chat_messages ORDER BY created_at ASC').all();
   return new Response(JSON.stringify({ exportedAt: isoNow(), participants: people, conversations, messages }, null, 2), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
