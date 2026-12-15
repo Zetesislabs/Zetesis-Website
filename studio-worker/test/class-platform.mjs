@@ -12,6 +12,7 @@ const built = await build({
   entryPoints: [join(root, 'src/platform.js')],
   format: 'esm',
   bundle: true,
+  loader: { '.mp4': 'binary', '.pdf': 'binary', '.vtt': 'text' },
   write: false,
 });
 const runtime = new Miniflare({
@@ -82,7 +83,7 @@ try {
     assert.equal(response.headers.get('location'), target);
   }
   await json('/api/studio/me', 410, { origin: 'https://zetesislabs.com' });
-  for (const path of ['/', '/admin', '/responses', '/responses/test-1']) {
+  for (const path of ['/', '/admin', '/responses', '/responses/test-1','/responses/test-1b','/how-to-use']) {
     const page = await request(path);
     assert.equal(page.status, 200);
     const html = await page.text();
@@ -90,6 +91,21 @@ try {
     for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(script);
   }
   console.log('PASS route contract and browser script syntax');
+  const chatHTML = await (await request('/')).text();
+  const script = chatHTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const render = new Function(script.slice(script.indexOf('function escHtml('),script.indexOf('function el('))
+    + script.slice(script.indexOf('function renderMarkdown(')) + '\nreturn renderMarkdown;')();
+  const sources = { student: 'store growth', earlier: ['store growth'], omitted: ['franchise count'] };
+  const edits = render('Your words: growth\nAdded: sales <img src=x>\nSet aside: store growth\nRestored: franchise count\nWorking hypothesis: test costs\nMoved first: sales', sources);
+  for (const tag of ['<q>growth</q>', '<ins>sales &lt;img', '<del>store growth</del>', '<ins>franchise count</ins>', 'revision hypothesis', 'revision moved']) assert.ok(edits.includes(tag),tag);
+  assert.doesNotMatch(render('Your words: grow\nYour words: invented\nSet aside: invented\nRestored: invented',sources),/Your words|<del>|<ins>/);
+  assert.doesNotMatch(render('Your words: growth',{...sources,student:''}),/Your words/);
+  console.log('PASS review labels, quote provenance, restored wording and escaping');
+  const probe=await runtime.dispatchFetch(base+'/guide/walkthrough.mp4',{headers:{Range:'bytes=0-1'}});
+  assert.equal(probe.status,206);
+  assert.equal((await probe.arrayBuffer()).byteLength,2);
+  assert.match(await (await request('/guide/captions.vtt')).text(),/^WEBVTT/);
+  assert.equal((await request('/guide/quick-start.pdf')).headers.get('Content-Type'),'application/pdf');
 
   const identity = { name: 'Offline Test', email: 'offline@example.test', code: 'local-class' };
   await json('/api/forms', 401);
@@ -99,7 +115,7 @@ try {
   const student = { cookie: studentCookie };
   const admin = { cookie: adminCookie };
   const allAccess = await json('/api/admin/access', 200, admin);
-  assert.equal(allAccess.forms.length, 4);
+  assert.equal(allAccess.forms.length, 5);
   assert.ok(allAccess.forms.every(form => !form.open));
   assert.deepEqual((await json('/api/forms', 200, student)).forms, []);
   const chat = await request('/api/chat', { ...student, method: 'POST', body: { message: 'Where would you start?' } });
@@ -177,33 +193,41 @@ try {
   await json('/api/chat',409,{...solo,method:'POST',body:{action:'start'}});
   const readChat=()=>json('/api/conversations/'+id,200,solo);
   assert.deepEqual((await readChat()).messages.map(m=>m.role),['assistant']);
-  const finish=(who,cid,status)=>json('/api/forms/test-1/summarise',status,{...who,method:'POST',body:{conversationId:cid}});
+  const finish=(who,cid,status)=>json('/api/forms/test-1b/summarise',status,{...who,method:'POST',body:{conversationId:cid}});
   await finish(solo,id,403);
   for(const f of allAccess.forms) await access(f.slug,{action:'open'});
-  assert.equal((await json('/api/forms',200,solo)).forms.length,4);
+  assert.equal((await json('/api/forms',200,solo)).forms.length,5);
+  await json('/api/forms/test-1b',405,{...solo,method:'POST',body:{summary:'forged'}});
   await finish(student,id,404);
   await finish(solo,id,400);
   await doChat({action:'advance',conversationId:id});
   assert.deepEqual((await readChat()).messages.map(m=>m.role),['assistant','assistant']);
   const first=await finish(solo,id,201);
+  assert.deepEqual((await readChat()).messages.map(m=>m.status),['ok','ok']);
   assert(!first.response.answers.answers && first.response.answers.summary);
   await finish(solo,id,200);
-  const fromForm=await json('/api/forms/test-1',200,{...solo,method:'POST',body:{answers:'Own answer',questions:'Own question',summary:'Forged'}});
-  assert.equal(fromForm.response.revision,2);
-  assert.equal(fromForm.response.answers.summary,first.response.answers.summary);
+  const fromForm=await json('/api/forms/test-1',201,{...solo,method:'POST',body:{answers:'Own answer',questions:'Own question',summary:'Forged'}});
+  assert.equal(fromForm.response.revision,1);
+  assert(!fromForm.response.answers.summary);
+  await access('test-1',{action:'close'});
   await doChat({message:'demand',conversationId:id});
   const refreshed=await finish(solo,id,200);
-  assert.equal(refreshed.response.answers.answers,'Own answer');
-  assert.equal(refreshed.response.answers.questions,'Own question');
-  assert.equal(refreshed.response.revision,3);
-  const both=await finish(student,conversationId,200);
-  assert.equal(both.response.answers.answers,'Revised submission');
+  assert(!refreshed.response.answers.answers);
+  assert.equal(refreshed.response.revision,2);
+  const both=await finish(student,conversationId,201);
+  assert(!both.response.answers.answers);
   assert(both.response.answers.summary);
+  await access('test-1',{action:'open'});
+  const untouched=(await json('/api/forms/test-1',200,solo)).response;
+  assert.equal(untouched.answers.questions,'Own question');
+  assert.equal(untouched.revision,1);
   const report=await (await request('/api/admin/forms/test-1.csv',admin)).text();
-  assert.match(report,/questions,summary/);
+  assert.doesNotMatch(report,/summary/);
   assert.match(report,/Own answer/);
-  assert.match(report,/local test reply/);
-  console.log('PASS two-field sign in, four open forms, automatic opening, no synthetic student turns, ownership, closure, summary-only, 1A preservation both ways, retry, revisions and CSV');
+  const assisted=await (await request('/api/admin/forms/test-1b.csv',admin)).text();
+  assert.match(assisted,/local test reply/);
+  assert.doesNotMatch(assisted,/Own answer/);
+  console.log('PASS five forms, automatic opening, no synthetic student turns, ownership, separate 1A and 1B access, revisions and CSV');
 } finally {
   await runtime.dispose();
 }

@@ -17,6 +17,16 @@ compatibility_date = "2026-01-01"
 account_id = "75a11ac71fbcc3ddc793675245c3d95b"
 workers_dev = false
 
+[[rules]]
+type = "Data"
+globs = ["**/*.mp4", "**/*.pdf"]
+fallthrough = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.vtt"]
+fallthrough = true
+
 [vars]
 PLATFORM_ORIGIN = "https://platform.zetesislabs.com"
 CHAT_MODEL = "gpt-6.3-astra"

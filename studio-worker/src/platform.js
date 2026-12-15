@@ -11,7 +11,8 @@
 import { FORMS, FORM_ORDER, validateForm } from './forms.js';
 import { streamChatCompletion, costMicros, DEFAULT_MODEL } from './openai.js';
 import { DEFAULT_SYSTEM_PROMPT, SUMMARY_PROMPT } from './system-prompt.js';
-import { chatPage, responsesPage, adminPage, notFoundPage } from './pages.js';
+import { chatPage, responsesPage, adminPage, guidePage, notFoundPage } from './pages.js';
+import { guideAsset } from './guide.js';
 
 const SESSION_COOKIE = 'zl_session';
 const ADMIN_COOKIE = 'zl_admin';
@@ -54,6 +55,8 @@ async function route(request, env, ctx) {
   if (method === 'GET' && path === '/instructor') return Response.redirect(`${origin}/admin`, 302);
 
   if (method === 'GET' && path === '/') return page(chatPage());
+  if (method === 'GET' && path === '/how-to-use') return page(guidePage());
+  if ((method === 'GET' || method === 'HEAD') && path.startsWith('/guide/')) return guideAsset(path, request);
   if (method === 'GET' && (path === '/responses' || /^\/responses\/[a-z0-9-]+$/.test(path))) return page(responsesPage());
   // Older direct form links (/test-1 and so on) go to the same form under /responses.
   if (method === 'GET' && FORMS[path.slice(1)]) return Response.redirect(`${url.origin}/responses/${path.slice(1)}`, 302);
@@ -78,7 +81,9 @@ async function api(request, env, ctx, path, method) {
   const conversation = path.match(/^\/api\/conversations\/([A-Za-z0-9-]{8,64})$/);
   if (method === 'GET' && conversation) return withParticipant(request, env, (me) => getConversation(env, me, conversation[1]));
   if (method === 'POST' && path === '/api/chat') return withParticipant(request, env, (me) => chat(request, env, ctx, me));
-  if (method === 'POST' && path === '/api/forms/test-1/summarise') return withParticipant(request, env, (me) => summariseCase(request, env, me));
+  if (method === 'POST' && (path === '/api/forms/test-1b/summarise' || path === '/api/forms/test-1/summarise')) {
+    return withParticipant(request, env, (me) => summariseCase(request, env, me));
+  }
 
   // Forms. GET /api/forms lists the forms open now, with the student's status on each.
   // GET /api/forms/:slug returns one open form with the student's saved answers.
@@ -177,7 +182,7 @@ async function getConversation(env, me, id) {
   const owned = await env.STUDIO_DB.prepare('SELECT id, title FROM chat_conversations WHERE id = ? AND participant_id = ?').bind(id, me.id).first();
   if (!owned) return json({ error: 'Conversation not found.' }, 404);
   const { results } = await env.STUDIO_DB.prepare(
-    "SELECT role, content, status, created_at FROM chat_messages WHERE conversation_id = ? AND content != '' ORDER BY created_at ASC",
+    "SELECT role, content, status, created_at FROM chat_messages WHERE conversation_id = ? AND content != '' AND status != 'summary' ORDER BY created_at, rowid",
   ).bind(id).all();
   return json({ id, title: owned.title, messages: results || [] });
 }
@@ -382,6 +387,7 @@ async function getForm(env, me, slug) {
 }
 
 async function submitForm(request, env, me, slug) {
+  if (slug === 'test-1b') return json({ error: 'Finish the case in chat to save your summary.' }, 405);
   const form = FORMS[slug];
   if (!form) return json({ error: 'Unknown form.' }, 404);
   const state = await formAccess(env, slug);
@@ -392,7 +398,7 @@ async function submitForm(request, env, me, slug) {
 }
 
 async function summariseCase(request, env, me) {
-  const state = await formAccess(env, 'test-1');
+  const state = await formAccess(env, 'test-1b');
   if (!state.open) return json({ error: closedMessage(state) }, 403);
   const id = clean((await readJson(request)).conversationId, 64);
   const db = env.STUDIO_DB;
@@ -402,7 +408,7 @@ async function summariseCase(request, env, me) {
   if (!results.length) return json({ error: 'Open your case before finishing.' }, 404);
   if (results.length < 2) return json({ error: 'Add an observation or continue the case first.' }, 400);
   const lastId = results.at(-1).id;
-  const saved = await db.prepare("SELECT answers_json FROM form_responses WHERE form = 'test-1' AND email = ?").bind(me.email).first();
+  const saved = await db.prepare("SELECT answers_json FROM form_responses WHERE form = 'test-1b' AND email = ?").bind(me.email).first();
   if (saved && safeParse(saved.answers_json).summaryThrough === lastId) return json({ ok: true, saved: true });
   const overBudget = await budgetProblem(env, me.id);
   if (overBudget) return json({ error: overBudget }, 429);
@@ -422,9 +428,9 @@ async function summariseCase(request, env, me) {
     .bind(crypto.randomUUID(), id, me.id, 'assistant', result.text, result.model, result.inputTokens, result.cachedInputTokens || 0,
       result.outputTokens, costMicros(env, result), valid ? 'summary' : 'incomplete', isoNow()).run();
   if (!valid) return json({ error: 'Summary incomplete. Please try again.' }, 502);
-  const access = await formAccess(env, 'test-1');
+  const access = await formAccess(env, 'test-1b');
   if (!access.open) return json({ error: closedMessage(access) }, 403);
-  return saveResponse(env, me, 'test-1', { summary: result.text.trim(), summaryThrough: lastId });
+  return saveResponse(env, me, 'test-1b', { summary: result.text.trim(), summaryThrough: lastId });
 }
 
 async function saveResponse(env, me, slug, answers) {
@@ -433,8 +439,7 @@ async function saveResponse(env, me, slug, answers) {
   const results = await db.batch([
     db.prepare(
       'INSERT INTO form_responses (form, email, participant_id, name, answers_json, revision, first_submitted_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?) '
-      // Merge in SQL so a summary never replaces 1A, even if a form edit arrives concurrently.
-      + 'ON CONFLICT(form, email) DO UPDATE SET participant_id = excluded.participant_id, name = excluded.name, answers_json = json_patch(form_responses.answers_json, excluded.answers_json), '
+      + 'ON CONFLICT(form, email) DO UPDATE SET participant_id = excluded.participant_id, name = excluded.name, answers_json = excluded.answers_json, '
       + 'revision = form_responses.revision + 1, updated_at = excluded.updated_at',
     ).bind(slug, me.email, me.id, me.name, JSON.stringify(answers), at, at),
     db.prepare(

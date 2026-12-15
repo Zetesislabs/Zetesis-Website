@@ -69,6 +69,20 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .topbar-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
+.help-link { font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; padding: 6px 8px; }
+.help-link:hover, .backlink:hover { text-decoration: underline; }
+.guide { width: min(100%, 820px); margin: 0 auto; font: 18px/1.5 "Times New Roman", Times, Georgia, serif; }
+.guide .topline { max-width: none; font-size: 18px; color: inherit; }
+.guide .topline strong { font-size: 20px; }
+.guide .backlink { font-weight: 400; }
+.guide h1 { font-size: 36px; font-weight: 400; text-align: center; line-height: 1.2; }
+.guide video { display: block; width: 100%; aspect-ratio: 16/9; background: #fff; border: 1px solid var(--line); }
+.guide ol { padding-left: 22px; }
+.guide li { padding: 0 0 10px 6px; }
+.guide .toolbar { justify-content: space-between; margin: 12px 0 20px; font-size: 16px; }
+.guide .toolbar a { text-decoration: underline; }
+.guide .muted { font-style: italic; }
+@media (max-width: 410px) { .topbar .brand { display: none; } .topbar-right { grid-column: 2 / 4; } }
 .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; }
 .pill:hover { background: var(--panel); }
 .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: 11px; line-height: 18px; text-align: center; }
@@ -79,7 +93,19 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .thread-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 .empty { max-width: 760px; margin: 18vh auto 0; text-align: center; }
 .empty h1 { font-size: 28px; font-weight: 600; margin: 0; }
-.msg.user { align-self: flex-end; max-width: 85%; background: var(--bubble); border-radius: 18px; padding: 10px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread, .guide { --student: #102f57; --revision: #383838; --student-bg: #eff4fa; }
+@media (prefers-color-scheme: dark) {
+  .thread, .guide { --student: #bad9ff; --revision: #dedede; --student-bg: #1b3048; }
+}
+.msg.user { align-self: flex-end; max-width: 85%; background: var(--student-bg); color: var(--student); border-radius: 18px; padding: 10px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.revision { color: var(--revision); }
+.revision b { font-size: .9em; margin-right: .25em; }
+.revision.quote { color: var(--student); }
+.revision ins { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.revision del { text-decoration-thickness: 1.5px; }
+.revision.restore ins { text-decoration-style: dotted; text-decoration-thickness: 2px; }
+.revision.hypothesis span { font-style: italic; }
+.msg.assistant p.revision:has(+ p.revision) { margin-bottom: 5px; }
 .msg.assistant { align-self: stretch; overflow-wrap: anywhere; }
 .msg.assistant p { margin: 0 0 12px; }
 .msg.assistant ul, .msg.assistant ol { margin: 0 0 12px; padding-left: 24px; }
@@ -169,7 +195,7 @@ function renderJoin(container, title, onDone) {
     '<form id="joinForm" novalidate>' +
     '<label class="field">Columbia email<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>' +
     '<label class="field">Class code<input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>' +
-    '<button class="btn" type="submit">Continue</button><p class="error" id="joinError" role="alert"></p></form></div>';
+    '<button class="btn" type="submit">Continue</button> <a class="help-link" href="/how-to-use">How to use</a><p class="error" id="joinError" role="alert"></p></form></div>';
   var form = container.querySelector('#joinForm');
   form.querySelector('input').focus();
   form.addEventListener('submit', function (e) {
@@ -331,6 +357,13 @@ const CHAT_JS = String.raw`
   }
   function addAssistant() {
     emptyEl.hidden = true;
+    // Snapshot before appending: a continuation is never a student observation.
+    var previous = inner.lastElementChild;
+    var sources = {
+      student: previous && previous.matches('.user') ? previous.textContent : '',
+      earlier: Array.from(inner.children, function (el) { return el.textContent; }),
+      omitted: Array.from(inner.querySelectorAll('.revision del'), function (el) { return el.textContent; })
+    };
     var div = document.createElement('div');
     div.className = 'msg assistant';
     div.innerHTML = '<div class="typing" aria-label="Thinking"><span></span><span></span><span></span></div>';
@@ -340,10 +373,10 @@ const CHAT_JS = String.raw`
       el: div,
       set: function (text, now) {
         latest = text;
-        if (now) { div.innerHTML = renderMarkdown(latest); return; }
+        if (now) { div.innerHTML = renderMarkdown(latest, sources); return; }
         if (pending) return;
         pending = true;
-        requestAnimationFrame(function () { pending = false; div.innerHTML = renderMarkdown(latest); scrollToBottom(false); });
+        requestAnimationFrame(function () { pending = false; div.innerHTML = renderMarkdown(latest, sources); scrollToBottom(false); });
       },
       fail: function (message) {
         var note = document.createElement('p');
@@ -431,6 +464,7 @@ const CHAT_JS = String.raw`
     sendBtn.disabled = !on && !input.value.trim();
   }
   function autosize() {
+    if (app.hidden) return;
     updateActions();
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, window.innerHeight * 0.4) + 'px';
@@ -452,8 +486,8 @@ const CHAT_JS = String.raw`
     input.disabled = sendBtn.disabled = advanceBtn.disabled = finishBtn.disabled = true;
     finishBtn.textContent = 'Summarising...';
     finishNote.hidden = true;
-    apiCall('POST', '/api/forms/test-1/summarise', { conversationId: state.conversationId }).then(function (r) {
-      if (r.ok) { location.assign('/responses/test-1#summary'); return; }
+    apiCall('POST', '/api/forms/test-1b/summarise', { conversationId: state.conversationId }).then(function (r) {
+      if (r.ok) { location.assign('/responses/test-1b'); return; }
       state.streaming = false;
       input.disabled = advanceBtn.disabled = finishBtn.disabled = false;
       finishBtn.textContent = 'Finish & summarise';
@@ -471,17 +505,50 @@ const CHAT_JS = String.raw`
   start();
 })();
 
-function renderMarkdown(src) {
+function renderMarkdown(src, sources) {
   var text = String(src || '').replace(/\r\n/g, '\n');
   var parts = text.split(/\x60\x60\x60/);
   var html = '';
   for (var i = 0; i < parts.length; i++) {
     if (i % 2 === 1) { html += '<pre><code>' + escHtml(parts[i].replace(/^[A-Za-z0-9_+-]*\n/, '')) + '</code></pre>'; }
-    else { html += mdBlocks(parts[i]); }
+    else { html += mdBlocks(parts[i], sources); }
   }
   return html;
 }
-function mdBlocks(text) {
+// Readable labels keep the transcript usable in plain text, including in admin.
+function reviewLine(line, sources) {
+  var match = /^\s*(?:[-*•]\s+)?(?:\*\*)?(Your words|Added|Moved first|Set aside|Restored|Working hypothesis)(?:\*\*)?:(?:\*\*)?\s+(.+?)\s*$/i.exec(line);
+  if (!match) return null;
+  var label = match[1], value = match[2];
+  var kind = { 'your words': 'quote', 'added': 'added', 'moved first': 'moved',
+    'set aside': 'omit', 'restored': 'restore', 'working hypothesis': 'hypothesis' }[label.toLowerCase()];
+  var tag = 'span', body = mdInline(value);
+  if (kind === 'quote' || kind === 'omit' || kind === 'restore') {
+    var excerpt = value.replace(/^[“"](.+)[”"]$/, '$1');
+    var pool = kind === 'quote' ? [sources.student] : kind === 'omit' ? sources.earlier : sources.omitted;
+    if (!pool.some(function (text) {
+      if (kind === 'restore') return text === excerpt;
+      var position = text.indexOf(excerpt);
+      while (position !== -1) {
+        var before = text.charAt(position - 1), after = text.charAt(position + excerpt.length);
+        if (!/\w\w/.test(before + excerpt[0]) && !/\w\w/.test(excerpt.slice(-1) + after)) return true;
+        position = text.indexOf(excerpt, position + 1);
+      }
+      return false;
+    })) {
+      if (kind === 'quote') return '';
+      label = kind === 'omit' ? 'Set aside for now' : 'Reconsider';
+      kind = 'plain';
+    } else {
+      body = escHtml(excerpt);
+    }
+  }
+  if (kind === 'quote') tag = 'q';
+  if (kind === 'omit') tag = 'del';
+  if (kind === 'added' || kind === 'restore') tag = 'ins';
+  return '<p class="revision ' + kind + '"><b>' + escHtml(label) + ':</b> <' + tag + '>' + body + '</' + tag + '></p>';
+}
+function mdBlocks(text, sources) {
   var lines = text.split('\n'), out = '', para = [], list = null;
   function flushPara() { if (para.length) { out += '<p>' + mdInline(para.join('\n')).replace(/\n/g, '<br>') + '</p>'; para = []; } }
   function flushList() {
@@ -491,6 +558,8 @@ function mdBlocks(text) {
   }
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
+    var revision = reviewLine(line, sources);
+    if (revision !== null) { flushPara(); flushList(); out += revision; continue; }
     if (line.trim().startsWith('|') && /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(lines[i + 1] || '')) {
       flushPara(); flushList();
       var cells = function (s, tag) {
@@ -572,6 +641,7 @@ const RESPONSES_JS = String.raw`
     route();
   }
   function route() {
+    if (location.pathname === '/responses/test-1' && location.hash === '#summary') history.replaceState(null, '', '/responses/test-1b');
     var slug = slugFromPath();
     if (slug) openForm(slug); else showList('');
   }
@@ -596,6 +666,7 @@ const RESPONSES_JS = String.raw`
         a.href = '/responses/' + f.slug;
         a.appendChild(el('span', 'formcard-title', f.title));
         var bits = [f.response ? 'Submitted at ' + fmtTime(f.response.updatedAt) + '. You can still edit it.' : 'Not submitted yet.'];
+        if (f.slug === 'test-1b') bits = [f.response ? 'Summary saved at ' + fmtTime(f.response.updatedAt) : 'Complete in chat'];
         if (f.closesAt) bits.push('Closes at ' + fmtTime(f.closesAt) + '.');
         a.appendChild(el('span', 'formcard-meta', bits.join(' ')));
         a.addEventListener('click', function (e) {
@@ -639,7 +710,12 @@ const RESPONSES_JS = String.raw`
           section.appendChild(el('h2', '', f.label));
           section.appendChild(el('p', '', value));
           fieldsEl.appendChild(section);
+        } else {
+          fieldsEl.appendChild(el('p', '', 'No summary yet. Choose Finish & summarise in your case conversation.'));
         }
+        var back = el('a', 'btn', value ? 'Return to case' : 'Open case');
+        back.href = '/';
+        fieldsEl.appendChild(back);
         return;
       }
       if (f.type === 'checkbox') {
@@ -661,13 +737,8 @@ const RESPONSES_JS = String.raw`
       fieldsEl.appendChild(label);
     });
     var testOne = current.slug === 'test-1';
+    submitBtn.hidden = current.slug === 'test-1b';
     submitBtn.textContent = testOne ? (answers.answers ? 'Update 1A' : 'Submit 1A') : (current.response ? 'Update response' : 'Submit');
-    var summary = document.getElementById('summary');
-    if (location.hash === '#summary' && summary) {
-      summary.focus();
-      summary.scrollIntoView({ block: 'start' });
-      return;
-    }
     window.scrollTo(0, 0);
     var first = fieldsEl.querySelector('input, textarea');
     if (first) first.focus();
@@ -675,10 +746,7 @@ const RESPONSES_JS = String.raw`
   function renderStatus() {
     document.getElementById('practice').hidden = !(current.slug === 'test-1' && current.response && current.response.answers.answers);
     var bits = [current.response ? 'Submitted at ' + fmtTime(current.response.updatedAt) + '.' : 'Not submitted yet.'];
-    if (current.slug === 'test-1') {
-      var data = current.response ? current.response.answers : {};
-      bits = [data.answers ? '1A submitted.' : '1A not submitted.', data.summary ? '1B summary saved.' : '1B not yet summarised.'];
-    }
+    if (current.slug === 'test-1b') bits = [current.response ? 'Summary saved at ' + fmtTime(current.response.updatedAt) + '.' : ''];
     if (current.closesAt) bits.push('Closes at ' + fmtTime(current.closesAt) + '.');
     statusEl.textContent = bits.join(' ');
   }
@@ -1004,6 +1072,7 @@ export function chatPage() {
       <button id="toggleSidebar" class="icon-btn" type="button" aria-label="Show conversations">${ICON_MENU}</button>
       <span class="brand">Zetesis</span>
       <div class="topbar-right">
+        <a class="help-link" href="/how-to-use">How to use</a>
         <a id="respLink" class="pill" href="/responses">Forms<span id="respBadge" class="badge" hidden></span></a>
         <button id="newChatTop" class="icon-btn" type="button" aria-label="New chat">${ICON_NEW}</button>
       </div>
@@ -1032,7 +1101,7 @@ export function responsesPage() {
   return shell('Forms', `
 <div id="gate" class="page" hidden></div>
 <div id="respPage" class="page" hidden>
-  <div class="topline"><a class="backlink" href="/">&larr; Back to chat</a><span><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></span></div>
+  <div class="topline"><a class="backlink" href="/">&larr; Back to chat</a><a class="help-link" href="/how-to-use">How to use</a><span><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></span></div>
   <div class="card">
     <div id="listView">
       <h1>Forms</h1>
@@ -1047,13 +1116,35 @@ export function responsesPage() {
       <form id="theForm" novalidate>
         <div id="fields"></div>
         <button class="btn" type="submit" id="submitBtn">Submit</button>
-        <a id="practice" class="backlink" href="/?practice=test-1" hidden>Practise my saved answer</a>
+        <a id="practice" class="backlink" href="/?practice=test-1" hidden>Start 1B with this answer</a>
         <p class="error" id="formError" role="alert"></p>
         <p class="okmsg" id="formOk" role="status"></p>
       </form>
     </div>
   </div>
 </div>`, RESPONSES_JS);
+}
+
+export function guidePage() {
+  return shell('How to use Zetesis', `
+  <main class="page"><div class="guide">
+    <nav class="topline"><a class="backlink" href="/">&larr; Case</a><strong>Zetesis Labs</strong><a class="backlink" href="/responses">Forms</a></nav>
+    <h1>How to use Zetesis</h1>
+    <video playsinline controls preload="metadata" aria-label="Patty Joint practice walkthrough" src="/guide/walkthrough.mp4">
+      <track kind="captions" src="/guide/captions.vtt" srclang="en" label="English" default>
+    </video>
+    <div class="toolbar"><span class="muted">Patty Joint example · AI-generated voice</span><a class="backlink" href="/guide/quick-start.pdf" download>One-page guide (PDF)</a></div>
+    <ol>
+      <li>Enter your email and class code. Read the case opening.</li>
+      <li><b>1A · On your own.</b> Open Forms, write your analysis and questions, then select Submit 1A.</li>
+      <li><b>1B · With Zetesis.</b> Return to the case. Send a short observation or choose Continue case. Finish &amp; summarise saves the discussion in 1B. Your 1A answer stays separate.</li>
+      <li><b>After the interview.</b> Return to Forms for your group’s answers (2A), your own self-review (2B) and the optional focus group.</li>
+    </ol>
+    <p><span class="revision quote"><b>Your words:</b> <q>Sales fell</q></span><br>
+    <span class="revision added"><b>Added:</b> <ins>Costs stayed steady. The cause of the sales decline is still open.</ins></span></p>
+    <p>A <span class="revision"><del>crossed-out idea</del></span> is set aside, not disproved. <span class="revision restore"><ins>Restored</ins></span> brings it back. A <i>working hypothesis</i> still needs testing.</p>
+    <p class="muted">Example adapted from NYU Stern, <i>Torch the Case</i> (2008), Patty Joint Shelton.</p>
+  </div></main>`, '');
 }
 
 export function adminPage(formList) {

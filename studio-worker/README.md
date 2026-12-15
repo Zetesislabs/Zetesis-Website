@@ -16,6 +16,7 @@ zetesislabs.com and the instructor host now redirect to the platform.
   the student has not filled in yet.
 - `/responses`: the forms open at that moment. `/responses/<form>` opens one directly.
   Older links such as `/test-1` redirect there.
+- `/how-to-use`: narrated, captioned Patty Joint example and one-page handout.
 
 Students join with their email and the class code. The email is their identity:
 joining again with the same email (on any device) signs in to the same chats and responses.
@@ -23,17 +24,18 @@ Emails are not verified, so anyone with the class code could type a classmate's 
 
 ## Forms
 
-Defined in `src/forms.js`: `test-1`, `test-2`, `self-review`, `focus-group`.
+Defined in `src/forms.js`: `test-1` (1A), `test-1b`, `test-2` (2A), `self-review` (2B), `focus-group`.
 
-The class has four open forms. Access times remain editable from Admin. The first
+The class has five separate forms. Access times remain editable from Admin. The first
 chat message is a case opening, not a student response. Test 1A is the student's
 own submission. Finish & summarise posts the current conversation ID to
-`/api/forms/test-1/summarise`. It writes only the 1B summary and its source marker,
-never the solo fields. Other forms make no model calls.
+`/api/forms/test-1b/summarise`. It writes only the 1B summary and its source marker,
+never the solo fields. The old summary path remains an alias for open tabs.
+1B has independent revisions, access and exports. Other forms make no model calls.
 
 - `GET /api/forms`: the forms open now, with the student's status on each.
 - `GET /api/forms/:slug`: one open form and the student's saved answers.
-- `POST /api/forms/:slug`: creates the student's response (201) or updates it (200).
+- `POST /api/forms/:slug`: creates the student's response (201) or updates it (200), except read-only 1B.
   Every submission is also kept in `form_response_revisions`.
 - A form that is not open returns 403 for both GET and POST.
 

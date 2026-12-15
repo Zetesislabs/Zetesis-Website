@@ -5,12 +5,19 @@
 export const FORMS = {
   'test-1': {
     slug: 'test-1',
-    title: 'Test 1: Case study analysis',
+    title: 'Test 1A: Independent case analysis',
     intro: 'Giant Burger is considering buying Heavenly Donuts. What would you investigate before advising the CEO?',
     fields: [
-      { name: 'answers', label: '1A. Your analysis without the tool', type: 'textarea', rows: 7, required: true },
-      { name: 'questions', label: '1A. Questions you would ask, one per line', type: 'textarea', rows: 5 },
-      { name: 'summary', label: '1B. Case practice with Zetesis', type: 'summary' },
+      { name: 'answers', label: 'Your analysis without the tool', type: 'textarea', rows: 7, required: true },
+      { name: 'questions', label: 'Questions you would ask, one per line', type: 'textarea', rows: 5 },
+    ],
+  },
+  'test-1b': {
+    slug: 'test-1b',
+    title: 'Test 1B: Practice with Zetesis',
+    intro: 'Giant Burger and Heavenly Donuts',
+    fields: [
+      { name: 'summary', label: 'Conversation summary', type: 'summary' },
     ],
   },
   'test-2': {
@@ -45,7 +52,7 @@ export const FORMS = {
   },
 };
 
-export const FORM_ORDER = ['test-1', 'test-2', 'self-review', 'focus-group'];
+export const FORM_ORDER = ['test-1', 'test-1b', 'test-2', 'self-review', 'focus-group'];
 
 const LIMITS = { text: 200, email: 200, textarea: 8000 };
 
