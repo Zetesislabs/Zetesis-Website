@@ -1,7 +1,7 @@
 // HTML for the chat, the responses section and the admin view. Client scripts are written
 // with String.raw and contain no backticks or template placeholders.
 //
-// Students see the chat and one small "Responses" button. It leads to /responses, which
+// Students see the chat and one small "Forms" button. It leads to /responses, which
 // lists the forms open at that moment (GET /api/forms); each form loads the student's saved
 // answers (GET /api/forms/:slug) and saves them back (POST /api/forms/:slug).
 
@@ -49,7 +49,7 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .card h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
 .card .intro { color: var(--muted); margin: 0 0 24px; }
 .topline { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 28px; font-size: 14px; color: var(--muted); }
-.brand { font-weight: 700; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.brand { font-weight: 700; color: var(--fg); text-decoration: none; }
 .backlink { font-weight: 600; color: var(--fg); text-decoration: none; }
 .formcard { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; }
 .formcard:hover { background: var(--panel); }
@@ -65,7 +65,7 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .history button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .history button:hover, .history button.active { background: var(--line); }
-.sidebar-foot { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; color: var(--muted); }
+.sidebar-foot { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .topbar-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
@@ -86,6 +86,11 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 .msg.assistant li { margin: 4px 0; }
 .msg.assistant h3, .msg.assistant h4, .msg.assistant h5, .msg.assistant h6 { margin: 16px 0 8px; font-size: 17px; }
 .msg.assistant pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 14px; }
+.msg.assistant { min-width: 0; }
+.exhibit { overflow-x: auto; margin: 10px 0 16px; }
+.exhibit table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.exhibit th, .exhibit td { text-align: left; padding: 6px 9px; min-width: 80px; vertical-align: top; }
+.exhibit th, .exhibit tr:nth-child(even) { background: var(--panel); }
 .msg.assistant code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
 .msg.assistant :last-child { margin-bottom: 0; }
 .msg.error-note { color: var(--error); font-size: 15px; }
@@ -95,7 +100,10 @@ label.check input { width: 20px; height: 20px; margin-top: 3px; flex: 0 0 auto; 
 @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 .composer-wrap { padding: 0 max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .composer { max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; border: 1px solid var(--line); border-radius: 24px; padding: 8px 8px 8px 18px; background: var(--bg); box-shadow: 0 1px 6px rgba(0,0,0,.06); }
-.composer textarea { flex: 1; border: 0; outline: none; resize: none; background: transparent; max-height: 40vh; padding: 8px 0; line-height: 1.5; }
+.composer textarea { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: transparent; max-height: 40vh; padding: 8px 0; line-height: 1.5; }
+.case-nav { max-width: 760px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.case-summary { white-space: pre-wrap; overflow-wrap: anywhere; }
+.case-summary h2 { font-size: 18px; margin: 20px 0 6px; }
 .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; }
 .send:disabled { opacity: .35; cursor: default; }
 .send svg { width: 18px; height: 18px; }
@@ -157,10 +165,9 @@ function fmtWhen(iso) { return new Date(iso).toLocaleString([], { month: 'short'
 function renderJoin(container, title, onDone) {
   container.innerHTML =
     '<div class="card"><h1>' + escHtml(title) + '</h1>' +
-    '<p class="intro">Enter your name, your email and the class code your instructor gave you. Use the same email each time: your chats and responses are saved to it.</p>' +
+    '<p class="intro">Case interview practice</p>' +
     '<form id="joinForm" novalidate>' +
-    '<label class="field">Name<input type="text" name="name" autocomplete="name" required></label>' +
-    '<label class="field">Email<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>' +
+    '<label class="field">Columbia email<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>' +
     '<label class="field">Class code<input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>' +
     '<button class="btn" type="submit">Continue</button><p class="error" id="joinError" role="alert"></p></form></div>';
   var form = container.querySelector('#joinForm');
@@ -170,7 +177,7 @@ function renderJoin(container, title, onDone) {
     var btn = form.querySelector('button');
     btn.disabled = true;
     function val(n) { return form.querySelector('[name="' + n + '"]').value; }
-    apiCall('POST', '/api/join', { name: val('name'), email: val('email'), code: val('code') }).then(function (r) {
+    apiCall('POST', '/api/join', { email: val('email'), code: val('code') }).then(function (r) {
       btn.disabled = false;
       if (r.ok) onDone(r.data);
       else form.querySelector('#joinError').textContent = r.data.error || 'Could not join. Please try again.';
@@ -193,6 +200,15 @@ const CHAT_JS = String.raw`
   var historyEl = document.getElementById('history');
   var input = document.getElementById('input');
   var sendBtn = document.getElementById('send');
+  var advanceBtn = document.getElementById('advance');
+  var finishBtn = document.getElementById('finish');
+  var finishNote = document.getElementById('finishNote');
+  var turns = 0;
+  function updateActions() {
+    var available = !state.streaming && !input.value.trim();
+    advanceBtn.hidden = !available || (!state.conversationId && !inner.childElementCount);
+    finishBtn.hidden = !available || !state.conversationId || turns < 2;
+  }
   var sidebar = document.getElementById('sidebar');
   var respLink = document.getElementById('respLink');
   var badge = document.getElementById('respBadge');
@@ -211,15 +227,16 @@ const CHAT_JS = String.raw`
   }
   function showApp(me) {
     gate.hidden = true; app.hidden = false;
-    document.getElementById('whoami').textContent = me.name;
+    document.getElementById('whoami').textContent = me.email;
     var practice = location.search === '?practice=test-1';
+    input.disabled = !practice;
     refreshHistory(!practice);
     if (practice) {
       history.replaceState(null, '', '/');
       apiCall('GET', '/api/forms/test-1').then(function (r) {
         if (state.streaming || state.conversationId || input.value) return;
         var saved = r.ok && r.data.response && r.data.response.answers;
-        if (!saved) {
+        if (!saved || !saved.answers) {
           emptyEl.querySelector('h1').textContent = 'Test 1 is unavailable. Paste your answer here.';
           return;
         }
@@ -231,21 +248,27 @@ const CHAT_JS = String.raw`
     }
     refreshBadge();
     if (!badgeTimer) badgeTimer = setInterval(function () { if (!document.hidden) refreshBadge(); }, 30000);
-    input.focus();
+    if (practice) input.focus();
   }
-  // The Responses button shows how many open forms are still waiting for this student.
+  // The badge counts open forms without a submission.
   function refreshBadge() {
     apiCall('GET', '/api/forms').then(function (r) {
       if (!r.ok) return;
       var waiting = (r.data.forms || []).filter(function (f) { return !f.response; }).length;
       badge.textContent = waiting ? String(waiting) : '';
       badge.hidden = !waiting;
-      respLink.setAttribute('aria-label', waiting ? 'Responses, ' + waiting + (waiting === 1 ? ' form' : ' forms') + ' to fill in' : 'Responses');
+      respLink.setAttribute('aria-label', waiting ? 'Forms, ' + waiting + (waiting === 1 ? ' form' : ' forms') + ' to fill in' : 'Forms');
     });
   }
   function refreshHistory(openLatest) {
     return apiCall('GET', '/api/conversations').then(function (r) {
-      if (!r.ok) return;
+      if (!r.ok) {
+        if (openLatest) {
+          emptyEl.querySelector('h1').textContent = 'Could not load the case. Reload to retry.';
+          input.disabled = false;
+        }
+        return;
+      }
       var list = r.data.conversations || [];
       historyEl.innerHTML = '';
       list.forEach(function (c) {
@@ -257,18 +280,27 @@ const CHAT_JS = String.raw`
         b.addEventListener('click', function () { openConversation(c.id); closeSidebar(); });
         historyEl.appendChild(b);
       });
-      if (openLatest && list.length && !state.conversationId) openConversation(list[0].id);
+      if (openLatest && !state.conversationId && !state.streaming) {
+        if (list.length) openConversation(list[0].id);
+        else send('start');
+      }
     });
   }
   function openConversation(id) {
     if (state.streaming) return;
     apiCall('GET', '/api/conversations/' + encodeURIComponent(id)).then(function (r) {
-      if (!r.ok) return;
+      if (state.streaming) return;
+      input.disabled = false;
+      if (!r.ok) { emptyEl.querySelector('h1').textContent = 'Could not load the case. Reload to retry.'; return; }
       state.conversationId = id;
       clearThread();
       (r.data.messages || []).forEach(function (m) {
         if (m.role === 'user') addUser(m.content); else addAssistant().set(m.content, true);
+        if (m.status === 'ok') turns++;
       });
+      if (!r.data.messages.length) emptyEl.querySelector('h1').textContent = 'Giant Burger';
+      advanceBtn.textContent = r.data.messages.length ? 'Continue case' : 'Start case';
+      updateActions();
       refreshHistory(false);
       scrollToBottom(true);
     });
@@ -276,14 +308,18 @@ const CHAT_JS = String.raw`
   function newChat() {
     if (state.streaming) return;
     state.conversationId = null;
+    input.value = '';
+    autosize();
     clearThread();
-    refreshHistory(false);
     closeSidebar();
-    input.focus();
+    send('restart');
   }
   function clearThread() {
+    turns = 0;
+    finishNote.hidden = true;
     inner.innerHTML = '';
     emptyEl.hidden = false;
+    updateActions();
   }
   function addUser(text) {
     emptyEl.hidden = true;
@@ -321,13 +357,15 @@ const CHAT_JS = String.raw`
   function nearBottom() { return threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight < 120; }
   function scrollToBottom(force) { if (force || nearBottom()) threadEl.scrollTop = threadEl.scrollHeight; }
 
-  function send() {
+  function send(action) {
     if (state.streaming) { if (state.controller) state.controller.abort(); return; }
-    var text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-    autosize();
-    addUser(text);
+    var text = action ? '' : input.value.trim();
+    if (!action && (!text || input.disabled)) return;
+    if (text) {
+      input.value = '';
+      autosize();
+      addUser(text);
+    }
     var reply = addAssistant();
     scrollToBottom(true);
     setStreaming(true);
@@ -337,7 +375,7 @@ const CHAT_JS = String.raw`
     fetch('/api/chat', {
       method: 'POST', credentials: 'same-origin', signal: controller.signal,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ conversationId: state.conversationId, message: text })
+      body: JSON.stringify({ conversationId: state.conversationId, message: text, action: action })
     }).then(function (res) {
       if (res.status === 401) { showGate(); throw new Error('Please sign in again.'); }
       if (!res.ok || !res.body) {
@@ -353,6 +391,8 @@ const CHAT_JS = String.raw`
           if (isNew) refreshHistory(false);
         } else if (ev.type === 'delta') {
           acc += ev.text; reply.set(acc);
+        } else if (ev.type === 'done') {
+          turns += text ? 2 : 1;
         } else if (ev.type === 'error') {
           reply.fail(ev.message || 'The model could not answer just now.');
         }
@@ -377,16 +417,21 @@ const CHAT_JS = String.raw`
       if (acc) reply.set(acc, true);
       setStreaming(false);
       state.controller = null;
-      input.focus();
+      input.disabled = false;
+      updateActions();
+      advanceBtn.textContent = acc ? 'Continue case' : 'Try again';
+      if (!action) input.focus();
     });
   }
   function setStreaming(on) {
     state.streaming = on;
+    updateActions();
     sendBtn.innerHTML = on ? STOP_ICON : SEND_ICON;
     sendBtn.setAttribute('aria-label', on ? 'Stop' : 'Send');
     sendBtn.disabled = !on && !input.value.trim();
   }
   function autosize() {
+    updateActions();
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, window.innerHeight * 0.4) + 'px';
     if (!state.streaming) sendBtn.disabled = !input.value.trim();
@@ -398,6 +443,24 @@ const CHAT_JS = String.raw`
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!state.streaming) send(); }
   });
   document.getElementById('composer').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+  advanceBtn.addEventListener('click', function () {
+    if (!state.streaming) send(state.conversationId ? 'advance' : 'start');
+  });
+  finishBtn.addEventListener('click', function () {
+    if (state.streaming || !state.conversationId || input.value.trim()) return;
+    state.streaming = true;
+    input.disabled = sendBtn.disabled = advanceBtn.disabled = finishBtn.disabled = true;
+    finishBtn.textContent = 'Summarising...';
+    finishNote.hidden = true;
+    apiCall('POST', '/api/forms/test-1/summarise', { conversationId: state.conversationId }).then(function (r) {
+      if (r.ok) { location.assign('/responses/test-1#summary'); return; }
+      state.streaming = false;
+      input.disabled = advanceBtn.disabled = finishBtn.disabled = false;
+      finishBtn.textContent = 'Finish & summarise';
+      finishNote.textContent = r.data.error || 'Could not save the summary. Try again.';
+      finishNote.hidden = false;
+    });
+  });
   document.getElementById('newChat').addEventListener('click', newChat);
   document.getElementById('newChatTop').addEventListener('click', newChat);
   document.getElementById('toggleSidebar').addEventListener('click', function (e) { e.stopPropagation(); sidebar.classList.toggle('open'); });
@@ -428,7 +491,21 @@ function mdBlocks(text) {
   }
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
+    if (line.trim().startsWith('|') && /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(lines[i + 1] || '')) {
+      flushPara(); flushList();
+      var cells = function (s, tag) {
+        return '<tr>' + s.trim().replace(/^\||\|$/g, '').split('|').map(function (cell) {
+          return '<' + tag + '>' + mdInline(cell.trim()) + '</' + tag + '>';
+        }).join('') + '</tr>';
+      };
+      out += '<div class="exhibit"><table><thead>' + cells(line, 'th') + '</thead><tbody>';
+      i++;
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith('|')) out += cells(lines[++i], 'td');
+      out += '</tbody></table></div>';
+      continue;
+    }
     var h = /^(#{1,4})\s+(.*)$/.exec(line);
+    if (/^>\s+/.test(line)) { flushPara(); flushList(); out += '<p><em>' + mdInline(line.slice(2)) + '</em></p>'; continue; }
     if (h) { flushPara(); flushList(); var lvl = Math.min(h[1].length + 2, 6); out += '<h' + lvl + '>' + mdInline(h[2]) + '</h' + lvl + '>'; continue; }
     var ul = /^\s*[-*•]\s+(.*)$/.exec(line);
     var ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
@@ -491,7 +568,7 @@ const RESPONSES_JS = String.raw`
   function show(me) {
     signedIn = true;
     gate.hidden = true; pageEl.hidden = false;
-    document.getElementById('whoami').textContent = me.name + ' (' + me.email + ')';
+    document.getElementById('whoami').textContent = me.email;
     route();
   }
   function route() {
@@ -554,6 +631,17 @@ const RESPONSES_JS = String.raw`
     var answers = current.response ? current.response.answers : {};
     current.form.fields.forEach(function (f) {
       var value = answers[f.name];
+      if (f.type === 'summary') {
+        if (value) {
+          var section = el('section', 'case-summary');
+          section.id = 'summary';
+          section.tabIndex = -1;
+          section.appendChild(el('h2', '', f.label));
+          section.appendChild(el('p', '', value));
+          fieldsEl.appendChild(section);
+        }
+        return;
+      }
       if (f.type === 'checkbox') {
         var check = el('label', 'check');
         var box = document.createElement('input');
@@ -572,14 +660,25 @@ const RESPONSES_JS = String.raw`
       label.appendChild(input);
       fieldsEl.appendChild(label);
     });
-    submitBtn.textContent = current.response ? 'Update response' : 'Submit';
+    var testOne = current.slug === 'test-1';
+    submitBtn.textContent = testOne ? (answers.answers ? 'Update 1A' : 'Submit 1A') : (current.response ? 'Update response' : 'Submit');
+    var summary = document.getElementById('summary');
+    if (location.hash === '#summary' && summary) {
+      summary.focus();
+      summary.scrollIntoView({ block: 'start' });
+      return;
+    }
     window.scrollTo(0, 0);
     var first = fieldsEl.querySelector('input, textarea');
     if (first) first.focus();
   }
   function renderStatus() {
-    document.getElementById('practice').hidden = !(current.slug === 'test-1' && current.response);
+    document.getElementById('practice').hidden = !(current.slug === 'test-1' && current.response && current.response.answers.answers);
     var bits = [current.response ? 'Submitted at ' + fmtTime(current.response.updatedAt) + '.' : 'Not submitted yet.'];
+    if (current.slug === 'test-1') {
+      var data = current.response ? current.response.answers : {};
+      bits = [data.answers ? '1A submitted.' : '1A not submitted.', data.summary ? '1B summary saved.' : '1B not yet summarised.'];
+    }
     if (current.closesAt) bits.push('Closes at ' + fmtTime(current.closesAt) + '.');
     statusEl.textContent = bits.join(' ');
   }
@@ -600,7 +699,7 @@ const RESPONSES_JS = String.raw`
       if (!r.ok) { errEl.textContent = r.data.error || 'Could not save. Please try again.'; return; }
       current.response = r.data.response;
       renderStatus();
-      submitBtn.textContent = 'Update response';
+      submitBtn.textContent = current.slug === 'test-1' ? 'Update 1A' : 'Update response';
       okEl.textContent = 'Saved at ' + fmtTime(r.data.response.updatedAt) + '. You can change your answers and submit again until the form closes.';
     });
   });
@@ -753,7 +852,7 @@ const ADMIN_JS = String.raw`
   function showAccess() {
     var zone = '';
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zone = ''; }
-    view.appendChild(el('p', 'muted', 'Students see a form under Responses only while it is open. Forms open and close on their own at the times set here. Times are in your time zone' + (zone ? ' (' + zone + ')' : '') + '. Leave Closes empty to keep a form open until you close it.'));
+    view.appendChild(el('p', 'muted', 'Times are in your time zone' + (zone ? ' (' + zone + ')' : '') + '. Leave Closes empty to keep a form open until you close it.'));
     var msg = el('p', 'okmsg', ''); view.appendChild(msg);
     var wrap = el('div', 'tablewrap'); view.appendChild(wrap);
     function load() {
@@ -869,9 +968,9 @@ const ADMIN_JS = String.raw`
   }
   function showLinks() {
     var origin = location.origin;
-    view.appendChild(el('p', '', 'Students only need the chat link. Its Responses button lists the forms open at that moment. The direct form links work only while a form is open.'));
+    view.appendChild(el('p', '', 'Share the chat link with students. Direct links work while each form is open.'));
     var ul = el('ul', 'links');
-    [['Chat', '/'], ['Responses', '/responses']].concat(forms.map(function (f) { return [f.title, '/responses/' + f.slug]; })).forEach(function (pair) {
+    [['Chat', '/'], ['Forms', '/responses']].concat(forms.map(function (f) { return [f.title, '/responses/' + f.slug]; })).forEach(function (pair) {
       var li = el('li'); li.appendChild(el('strong', '', pair[0] + ': ')); li.appendChild(el('code', '', origin + pair[1])); ul.appendChild(li);
     });
     view.appendChild(ul);
@@ -905,17 +1004,22 @@ export function chatPage() {
       <button id="toggleSidebar" class="icon-btn" type="button" aria-label="Show conversations">${ICON_MENU}</button>
       <span class="brand">Zetesis</span>
       <div class="topbar-right">
-        <a id="respLink" class="pill" href="/responses">Responses<span id="respBadge" class="badge" hidden></span></a>
+        <a id="respLink" class="pill" href="/responses">Forms<span id="respBadge" class="badge" hidden></span></a>
         <button id="newChatTop" class="icon-btn" type="button" aria-label="New chat">${ICON_NEW}</button>
       </div>
     </header>
     <div id="thread" class="thread">
-      <div id="empty" class="empty"><h1>What would you ask first?</h1></div>
+      <div id="empty" class="empty"><h1>Giant Burger</h1></div>
       <div id="threadInner" class="thread-inner" aria-live="polite"></div>
     </div>
     <div class="composer-wrap">
+      <div class="case-nav">
+        <button class="btn small ghost" id="advance" type="button" hidden>Continue case</button>
+        <button class="btn small" id="finish" type="button" hidden>Finish &amp; summarise</button>
+      </div>
+      <p class="error" role="alert" id="finishNote" hidden></p>
       <form id="composer" class="composer">
-        <textarea id="input" rows="1" placeholder="My first question for Giant Burger is..." aria-label="Message"></textarea>
+        <textarea id="input" rows="1" placeholder="Add an observation..." aria-label="Add an observation"></textarea>
         <button id="send" class="send" type="submit" aria-label="Send" disabled>${ICON_SEND}</button>
       </form>
       <p class="fineprint">Your messages are saved and your instructors can read them.</p>
@@ -925,19 +1029,18 @@ export function chatPage() {
 }
 
 export function responsesPage() {
-  return shell('Responses', `
+  return shell('Forms', `
 <div id="gate" class="page" hidden></div>
 <div id="respPage" class="page" hidden>
   <div class="topline"><a class="backlink" href="/">&larr; Back to chat</a><span><span id="whoami"></span> · <button id="switchUser" class="linkish" type="button">Not you?</button></span></div>
   <div class="card">
     <div id="listView">
-      <h1>Responses</h1>
-      <p class="intro">Forms your instructors have open right now. Your answers are saved to your email.</p>
+      <h1>Forms</h1>
       <p class="note" id="listNote" role="status" hidden></p>
       <div id="formList"></div>
     </div>
     <div id="formView" hidden>
-      <p><button id="backToList" class="linkish" type="button">&larr; All responses</button></p>
+      <p><button id="backToList" class="linkish" type="button">&larr; All forms</button></p>
       <h1 id="formTitle"></h1>
       <p class="intro" id="formIntro"></p>
       <p class="status" id="formStatus"></p>

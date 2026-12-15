@@ -11,18 +11,25 @@ zetesislabs.com and the instructor host now redirect to the platform.
 
 ## What students see
 
-- `/`: the chat, with one small **Responses** button. A count on it shows how many open forms
+- `/`: the model opens the case automatically. Returning students resume the latest chat.
+  **Continue case** advances without recording an invented student answer. **Forms** shows how many open forms
   the student has not filled in yet.
 - `/responses`: the forms open at that moment. `/responses/<form>` opens one directly.
   Older links such as `/test-1` redirect there.
 
-Students join once with their name, email and the class code. The email is their identity:
+Students join with their email and the class code. The email is their identity:
 joining again with the same email (on any device) signs in to the same chats and responses.
 Emails are not verified, so anyone with the class code could type a classmate's email.
 
 ## Forms
 
 Defined in `src/forms.js`: `test-1`, `test-2`, `self-review`, `focus-group`.
+
+The class has four open forms. Access times remain editable from Admin. The first
+chat message is a case opening, not a student response. Test 1A is the student's
+own submission. Finish & summarise posts the current conversation ID to
+`/api/forms/test-1/summarise`. It writes only the 1B summary and its source marker,
+never the solo fields. Other forms make no model calls.
 
 - `GET /api/forms`: the forms open now, with the student's status on each.
 - `GET /api/forms/:slug`: one open form and the student's saved answers.
@@ -77,6 +84,7 @@ npx wrangler deploy
 ## Local development
 
 ```sh
+node test/class-platform.mjs
 npm run migrate:local
 npm run dev
 ```

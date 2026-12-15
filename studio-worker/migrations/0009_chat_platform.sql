@@ -1,7 +1,7 @@
 -- Chat platform (replaces the Decision Engineering studio). The studio's tables
 -- remain untouched. Production already has 0007_v2_m1 and 0008_v2_m2.
 
--- One row per student, keyed by email. Students join with their name, email and the
+-- One row per student, keyed by email. Students join with their email and the
 -- class code; joining again with the same email signs in to the same row.
 CREATE TABLE IF NOT EXISTS chat_participants (
   id TEXT PRIMARY KEY,

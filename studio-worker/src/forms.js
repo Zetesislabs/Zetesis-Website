@@ -1,4 +1,4 @@
-// Class forms. Students reach them from the Responses button in the chat (/responses) while
+// Class forms. Students reach them from the Forms button in the chat (/responses) while
 // a form is open (form_access, set from /admin). Responses are stored per email in
 // form_responses. Edit labels and fields here; the pages, validation and admin view follow.
 
@@ -6,15 +6,16 @@ export const FORMS = {
   'test-1': {
     slug: 'test-1',
     title: 'Test 1: Case study analysis',
-    intro: 'Giant Burger is considering buying Heavenly Donuts. What would you investigate before advising the CEO? Write your first answer on your own.',
+    intro: 'Giant Burger is considering buying Heavenly Donuts. What would you investigate before advising the CEO?',
     fields: [
-      { name: 'answers', label: 'Your answers', type: 'textarea', rows: 12, required: true },
-      { name: 'questions', label: 'The questions you would ask, one per line', type: 'textarea', rows: 8 },
+      { name: 'answers', label: '1A. Your analysis without the tool', type: 'textarea', rows: 7, required: true },
+      { name: 'questions', label: '1A. Questions you would ask, one per line', type: 'textarea', rows: 5 },
+      { name: 'summary', label: '1B. Case practice with Zetesis', type: 'summary' },
     ],
   },
   'test-2': {
     slug: 'test-2',
-    title: 'Test 2: Group interview',
+    title: 'Test 2A: Group interview with Sam',
     intro: 'The case study group interview with Sam. Enter your group\'s answers; we will discuss them in class.',
     fields: [
       { name: 'group', label: 'Your group', type: 'text', required: true, placeholder: 'Group name or number' },
@@ -24,13 +25,13 @@ export const FORMS = {
   },
   'self-review': {
     slug: 'self-review',
-    title: 'Self review',
+    title: 'Test 2B: Self review',
     intro: 'Please fill this in after class.',
     fields: [
-      { name: 'strategy', label: 'a) How would you describe your strategy pre and post practice?', type: 'textarea', rows: 7, required: true },
+      { name: 'strategy', label: 'a) How would you describe your strategy before and after practice?', type: 'textarea', rows: 7, required: true },
       { name: 'question_origin', label: 'b) How did you come up with the questions you have provided for the final assessment?', type: 'textarea', rows: 7, required: true },
-      { name: 'mistakes_self', label: 'c) You were taught several cases of mistakes one can make in this process during class. Describe some mistakes i) you made', type: 'textarea', rows: 6, required: true },
-      { name: 'mistakes_peers', label: 'ii) your peers made in group interview', type: 'textarea', rows: 6, required: true },
+      { name: 'mistakes_self', label: 'c) Of the mistakes discussed in class, which did you make?', type: 'textarea', rows: 6, required: true },
+      { name: 'mistakes_peers', label: 'Which mistakes did you notice your peers making in the group interview?', type: 'textarea', rows: 6, required: true },
     ],
   },
   'focus-group': {
@@ -52,6 +53,7 @@ const LIMITS = { text: 200, email: 200, textarea: 8000 };
 export function validateForm(form, body) {
   const payload = {};
   for (const field of form.fields) {
+    if (field.type === 'summary') continue;
     const raw = body?.[field.name];
     if (field.type === 'checkbox') {
       const checked = raw === true || raw === 'on' || raw === 'true';

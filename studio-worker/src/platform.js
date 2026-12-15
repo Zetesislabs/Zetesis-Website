@@ -3,14 +3,14 @@
 // Replaces the Decision Engineering studio, whose code is archived in ../legacy and whose
 // D1 tables are left untouched.
 //
-// Students join once with their name, email and the class code. Everything they do is tied
+// Students join with their email and the class code. Everything they do is tied
 // to that email: their chats, and one response per form (each submission is also kept as a
 // revision). Students see a form only while it is open; opening and closing times live in
 // form_access and are set from /admin.
 
 import { FORMS, FORM_ORDER, validateForm } from './forms.js';
 import { streamChatCompletion, costMicros, DEFAULT_MODEL } from './openai.js';
-import { DEFAULT_SYSTEM_PROMPT } from './system-prompt.js';
+import { DEFAULT_SYSTEM_PROMPT, SUMMARY_PROMPT } from './system-prompt.js';
 import { chatPage, responsesPage, adminPage, notFoundPage } from './pages.js';
 
 const SESSION_COOKIE = 'zl_session';
@@ -78,6 +78,7 @@ async function api(request, env, ctx, path, method) {
   const conversation = path.match(/^\/api\/conversations\/([A-Za-z0-9-]{8,64})$/);
   if (method === 'GET' && conversation) return withParticipant(request, env, (me) => getConversation(env, me, conversation[1]));
   if (method === 'POST' && path === '/api/chat') return withParticipant(request, env, (me) => chat(request, env, ctx, me));
+  if (method === 'POST' && path === '/api/forms/test-1/summarise') return withParticipant(request, env, (me) => summariseCase(request, env, me));
 
   // Forms. GET /api/forms lists the forms open now, with the student's status on each.
   // GET /api/forms/:slug returns one open form with the student's saved answers.
@@ -121,11 +122,10 @@ async function api(request, env, ctx, path, method) {
 
 async function join(request, env) {
   const body = await readJson(request);
-  const name = clean(body.name, 80);
   const email = normalizeEmail(body.email);
   const code = String(body.code || '').trim();
-  if (!name) return json({ error: 'Please enter your name.' }, 400);
   if (!email) return json({ error: 'Please enter a valid email address.' }, 400);
+  const name = clean(body.name, 80) || email.split('@')[0];
   const expected = String(env.PLATFORM_CLASS_CODE || '').trim();
   if (!expected) return json({ error: 'The class code has not been set up yet. Please tell your instructor.' }, 503);
   if (!(await safeEqual(code.toLowerCase(), expected.toLowerCase()))) return json({ error: 'That class code is not right.' }, 403);
@@ -135,13 +135,13 @@ async function join(request, env) {
   // Joining again with the same email signs in to the same participant (latest name wins).
   const person = await db.prepare(
     'INSERT INTO chat_participants (id, email, name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?) '
-    + 'ON CONFLICT(email) DO UPDATE SET name = excluded.name, last_seen_at = excluded.last_seen_at RETURNING id',
+    + 'ON CONFLICT(email) DO UPDATE SET last_seen_at = excluded.last_seen_at RETURNING id, name',
   ).bind(crypto.randomUUID(), email, name, now, now).first();
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString();
   await db.prepare('INSERT INTO chat_sessions (token_hash, participant_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
     .bind(await sha256(token), person.id, now, expires).run();
-  return json({ name, email }, 200, { 'Set-Cookie': setCookie(SESSION_COOKIE, token, SESSION_DAYS * 86400, 'Lax') });
+  return json({ name: person.name, email }, 200, { 'Set-Cookie': setCookie(SESSION_COOKIE, token, SESSION_DAYS * 86400, 'Lax') });
 }
 
 async function leave(request, env) {
@@ -160,7 +160,7 @@ async function participantFor(request, env) {
 
 async function withParticipant(request, env, handler) {
   const me = await participantFor(request, env);
-  if (!me) return json({ error: 'Please sign in with your name, email and the class code.' }, 401);
+  if (!me) return json({ error: 'Please sign in with your email and class code.' }, 401);
   return handler(me);
 }
 
@@ -185,7 +185,10 @@ async function getConversation(env, me, id) {
 async function chat(request, env, ctx, me) {
   const body = await readJson(request);
   const message = String(body.message || '').trim();
-  if (!message) return json({ error: 'Type a message first.' }, 400);
+  const opening = body.action === 'start' || body.action === 'restart';
+  const advance = body.action === 'advance';
+  if (!message && !opening && !advance) return json({ error: 'Add an observation or continue the case.' }, 400);
+  if ((opening || advance) && message) return json({ error: 'Send your observation separately.' }, 400);
   if (message.length > MAX_MESSAGE_CHARS) {
     return json({ error: `Messages are limited to ${MAX_MESSAGE_CHARS.toLocaleString('en-US')} characters.` }, 400);
   }
@@ -195,22 +198,34 @@ async function chat(request, env, ctx, me) {
 
   const now = isoNow();
   let conversationId = clean(body.conversationId, 64);
+  if (opening && conversationId) return json({ error: 'This case has already started.' }, 409);
+  if (advance && !conversationId) return json({ error: 'Open the case first.' }, 400);
   if (conversationId) {
     const owned = await env.STUDIO_DB.prepare('SELECT id FROM chat_conversations WHERE id = ? AND participant_id = ?').bind(conversationId, me.id).first();
-    if (!owned) conversationId = '';
+    if (!owned) return json({ error: 'Conversation not found.' }, 404);
   }
-  const statements = [];
   if (!conversationId) {
     conversationId = crypto.randomUUID();
-    statements.push(env.STUDIO_DB.prepare('INSERT INTO chat_conversations (id, participant_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(conversationId, me.id, titleFrom(message), now, now));
+    // Two tabs joining together should not trigger two paid openings.
+    const row = await env.STUDIO_DB.prepare(
+      'INSERT INTO chat_conversations (id, participant_id, title, created_at, updated_at) '
+      + 'SELECT ?, ?, ?, ?, ? WHERE ? = 0 OR NOT EXISTS (SELECT 1 FROM chat_conversations WHERE participant_id = ?) RETURNING id'
+    ).bind(conversationId, me.id, opening ? 'Giant Burger' : titleFrom(message), now, now, body.action === 'start' ? 1 : 0, me.id).first();
+    if (!row) return json({ error: 'Your case is already open. Reload to resume.' }, 409);
   }
-  statements.push(env.STUDIO_DB.prepare('INSERT INTO chat_messages (id, conversation_id, participant_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), conversationId, me.id, 'user', message, now));
-  await env.STUDIO_DB.batch(statements);
+  if (message) {
+    await env.STUDIO_DB.prepare('INSERT INTO chat_messages (id, conversation_id, participant_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(crypto.randomUUID(), conversationId, me.id, 'user', message, now).run();
+  }
 
   const history = await loadHistory(env, conversationId);
   const instructions = await currentSystemPrompt(env);
+  // Navigation is context for the model, never a student answer or an assessment.
+  if (opening || advance) {
+    history.push({ role: 'user', content: !history.length
+      ? 'Begin the assigned case. Give the opening facts and ask only for my understanding of the decision. No hints, exhibit or analysis yet.'
+      : 'Continue to the next part without an observation from me. Carry forward the question, change what is shown and ask one new question. Do not attribute a view to me.' });
+  }
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
@@ -270,7 +285,7 @@ async function chat(request, env, ctx, me) {
 
 async function loadHistory(env, conversationId) {
   const { results } = await env.STUDIO_DB.prepare(
-    "SELECT role, content FROM chat_messages WHERE conversation_id = ? AND content != '' ORDER BY created_at ASC",
+    "SELECT role, content FROM chat_messages WHERE conversation_id = ? AND content != '' AND status = 'ok' ORDER BY created_at ASC",
   ).bind(conversationId).all();
   let messages = (results || []).slice(-HISTORY_MESSAGES);
   let total = messages.reduce((n, m) => n + m.content.length, 0);
@@ -373,15 +388,55 @@ async function submitForm(request, env, me, slug) {
   if (!state.open) return json({ error: closedMessage(state) }, 403);
   const checked = validateForm(form, await readJson(request));
   if (!checked.ok) return json({ error: checked.error }, 400);
+  return saveResponse(env, me, slug, checked.payload);
+}
 
+async function summariseCase(request, env, me) {
+  const state = await formAccess(env, 'test-1');
+  if (!state.open) return json({ error: closedMessage(state) }, 403);
+  const id = clean((await readJson(request)).conversationId, 64);
+  const db = env.STUDIO_DB;
+  const { results } = await db.prepare(
+    "SELECT id, role, content FROM chat_messages WHERE conversation_id = ? AND participant_id = ? AND status = 'ok' AND content != '' ORDER BY created_at, rowid"
+  ).bind(id, me.id).all();
+  if (!results.length) return json({ error: 'Open your case before finishing.' }, 404);
+  if (results.length < 2) return json({ error: 'Add an observation or continue the case first.' }, 400);
+  const lastId = results.at(-1).id;
+  const saved = await db.prepare("SELECT answers_json FROM form_responses WHERE form = 'test-1' AND email = ?").bind(me.email).first();
+  if (saved && safeParse(saved.answers_json).summaryThrough === lastId) return json({ ok: true, saved: true });
+  const overBudget = await budgetProblem(env, me.id);
+  if (overBudget) return json({ error: overBudget }, 429);
+  const transcript = results.map(m => ({ speaker: m.role === 'user' ? 'Student' : 'Zetesis', text: m.content }));
+  let result;
+  try {
+    result = await streamChatCompletion(env, {
+      instructions: SUMMARY_PROMPT,
+      messages: [{ role: 'user', content: JSON.stringify(transcript) }],
+      onDelta: async () => {},
+    });
+  } catch {
+    return json({ error: 'Could not summarise the case. Your chat is saved. Please try again.' }, 502);
+  }
+  const valid = result.status === 'ok' && result.text.trim().length > 0;
+  await db.prepare('INSERT INTO chat_messages (id, conversation_id, participant_id, role, content, model, input_tokens, cached_input_tokens, output_tokens, cost_micros, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), id, me.id, 'assistant', result.text, result.model, result.inputTokens, result.cachedInputTokens || 0,
+      result.outputTokens, costMicros(env, result), valid ? 'summary' : 'incomplete', isoNow()).run();
+  if (!valid) return json({ error: 'Summary incomplete. Please try again.' }, 502);
+  const access = await formAccess(env, 'test-1');
+  if (!access.open) return json({ error: closedMessage(access) }, 403);
+  return saveResponse(env, me, 'test-1', { summary: result.text.trim(), summaryThrough: lastId });
+}
+
+async function saveResponse(env, me, slug, answers) {
   const db = env.STUDIO_DB;
   const at = isoNow();
   const results = await db.batch([
     db.prepare(
       'INSERT INTO form_responses (form, email, participant_id, name, answers_json, revision, first_submitted_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?) '
-      + 'ON CONFLICT(form, email) DO UPDATE SET participant_id = excluded.participant_id, name = excluded.name, answers_json = excluded.answers_json, '
+      // Merge in SQL so a summary never replaces 1A, even if a form edit arrives concurrently.
+      + 'ON CONFLICT(form, email) DO UPDATE SET participant_id = excluded.participant_id, name = excluded.name, answers_json = json_patch(form_responses.answers_json, excluded.answers_json), '
       + 'revision = form_responses.revision + 1, updated_at = excluded.updated_at',
-    ).bind(slug, me.email, me.id, me.name, JSON.stringify(checked.payload), at, at),
+    ).bind(slug, me.email, me.id, me.name, JSON.stringify(answers), at, at),
     db.prepare(
       'INSERT INTO form_response_revisions (id, form, email, participant_id, name, revision, answers_json, created_at) '
       + 'SELECT ?, form, email, participant_id, name, revision, answers_json, updated_at FROM form_responses WHERE form = ? AND email = ?',
